@@ -1,9 +1,9 @@
 {
- "version": "0.3.2",
- "file": "traildoc-0.3.2.tdu",
- "size": 1359760,
- "sig": "caRA3lrnwHh5Ux92bPGK9Xm7mYi3AGBdjttavoAMcflBtLZXNHi5_BWGPeDAetVDbULbTQxKaXUQAyvSUUGuBA",
+ "version": "0.4.0",
+ "file": "traildoc-0.4.0.tdu",
+ "size": 1377680,
+ "sig": "wEPJxq9bM4RplTgtgT2IzEmpWFCld3ZEeO5yfSXc-5GOMpIIoI3Xd_pAAxJlv8Oih3oX1762lcHBb5eg8dt1Bw",
  "date": "2026-12-04",
- "notes_he": "מאגר תקלות מורחב: יותר מ־9,000 קודים עם הסבר, כולל קודים ייחודיים של Can-Am (דיפרנציאל קדמי, הגה כוח, מתלי אוויר, בולמים חכמים).",
- "notes_en": "Expanded fault database: over 9,000 explained codes, including Can-Am specific codes (front differential, power steering, air suspension, smart shocks)."
+ "notes_he": "יומן נסיעות: המתאם רושם לבד כל נסיעה (מתח מצבר, טמפרטורה, סל״ד ועוד) ומסמן תקלות שהופיעו בדרך. מספר הרכבים לפי המנוי.",
+ "notes_en": "Trip log: the adapter records every trip by itself (battery voltage, temperature, RPM and more) and marks faults that appeared on the way. Vehicle count per subscription."
 }
