@@ -1,9 +1,9 @@
 {
- "version": "0.3.1",
- "file": "traildoc-0.3.1.tdu",
- "size": 1196608,
- "sig": "M2-KXukv8BqcP5RpyUt73wfpwMlmkSKEpsiQBBUhpUwjwUpd36GMZgEdNZ67fzxrGL2gGh6eR4KLx37Z2fbuAA",
+ "version": "0.3.2",
+ "file": "traildoc-0.3.2.tdu",
+ "size": 1359760,
+ "sig": "caRA3lrnwHh5Ux92bPGK9Xm7mYi3AGBdjttavoAMcflBtLZXNHi5_BWGPeDAetVDbULbTQxKaXUQAyvSUUGuBA",
  "date": "2026-12-04",
- "notes_he": "גרסת בדיקה: עדכון ראשון דרך הטלפון",
- "notes_en": "Test release: first update over the phone"
+ "notes_he": "מאגר תקלות מורחב: יותר מ־9,000 קודים עם הסבר, כולל קודים ייחודיים של Can-Am (דיפרנציאל קדמי, הגה כוח, מתלי אוויר, בולמים חכמים).",
+ "notes_en": "Expanded fault database: over 9,000 explained codes, including Can-Am specific codes (front differential, power steering, air suspension, smart shocks)."
 }
