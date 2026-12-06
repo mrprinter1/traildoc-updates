@@ -1,9 +1,9 @@
 {
- "version": "0.4.0",
- "file": "traildoc-0.4.0.tdu",
- "size": 1377680,
- "sig": "wEPJxq9bM4RplTgtgT2IzEmpWFCld3ZEeO5yfSXc-5GOMpIIoI3Xd_pAAxJlv8Oih3oX1762lcHBb5eg8dt1Bw",
- "date": "2026-12-04",
- "notes_he": "יומן נסיעות: המתאם רושם לבד כל נסיעה (מתח מצבר, טמפרטורה, סל״ד ועוד) ומסמן תקלות שהופיעו בדרך. מספר הרכבים לפי המנוי.",
- "notes_en": "Trip log: the adapter records every trip by itself (battery voltage, temperature, RPM and more) and marks faults that appeared on the way. Vehicle count per subscription."
+ "version": "0.4.1",
+ "file": "traildoc-0.4.1.tdu",
+ "size": 1387360,
+ "sig": "OY1ZZNjf_d4aFabC5YM_rOBi-4xnlxr_FwEs0cB4I94CgrloaEnYzsjQ7iLWDSCK1Ljdq5rN9FQzkuiKS2SLDg",
+ "date": "2026-12-06",
+ "notes_he": "הוספת דגם: ברכב שעוד לא מזוהה במלואו מופיעה לשונית הוספת הדגם. עושים הקלטה קצרה לפי ההוראות, והיא נשלחת אלינו לבד. הדגם ייפתח בעדכון הבא.",
+ "notes_en": "Add your model: a vehicle that is not fully identified yet gets an Add model tab. A short guided recording is sent to us by itself, and the model opens in a following update."
 }
