@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>ניהול מנויים TrailDoc</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
+<style>
+  /* One narrow column, phone first: the list sorted by who needs attention; one customer at a time. */
+  :root {
+    --bg:#f2f4f5; --card:#ffffff; --soft:#eef1f3; --line:#e0e5e9; --ink:#121820; --ink-2:#3a4550; --muted:#66727e;
+    --accent:#11806b; --accent-2:#0d6a58; --accent-ink:#ffffff; --accent-soft:#e2f3ee;
+    --ok:#15803d; --ok-soft:#e3f4e8; --warn:#a85d06; --warn-soft:#fbefdc; --bad:#c22a2a; --bad-soft:#fbe5e4;
+    --wa:#1a8f4c;
+    --font:"Rubik", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    --mono:ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
+    --r:14px;
+  }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+    --bg:#0e1114; --card:#171b20; --soft:#1f252c; --line:#2b333c; --ink:#eceff2; --ink-2:#c5ccd3; --muted:#8f9aa6;
+    --accent:#2fc4a4; --accent-2:#45d6b6; --accent-ink:#04201a; --accent-soft:#163a33;
+    --ok:#3ccf7a; --ok-soft:#173826; --warn:#f4a62a; --warn-soft:#3a2c12; --bad:#ff5a4f; --bad-soft:#3d1c1a; --wa:#25b864;
+    color-scheme:dark; } }
+  :root[data-theme="dark"] {
+    --bg:#0e1114; --card:#171b20; --soft:#1f252c; --line:#2b333c; --ink:#eceff2; --ink-2:#c5ccd3; --muted:#8f9aa6;
+    --accent:#2fc4a4; --accent-2:#45d6b6; --accent-ink:#04201a; --accent-soft:#163a33;
+    --ok:#3ccf7a; --ok-soft:#173826; --warn:#f4a62a; --warn-soft:#3a2c12; --bad:#ff5a4f; --bad-soft:#3d1c1a; --wa:#25b864;
+    color-scheme:dark; }
+
+  /* base */
+  *, *::before, *::after { box-sizing:border-box; }
+  body { background:var(--bg); color:var(--ink); font:400 16px/1.5 var(--font); -webkit-text-size-adjust:100%; }
+  .wrap { max-width:640px; margin:0 auto; padding-block:20px 56px;
+    padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); }
+  h1, h2, h3, p { margin:0; }
+  h1 { font-size:24px; font-weight:700; letter-spacing:-.01em; line-height:1.2; }
+  h2 { font-size:19px; font-weight:600; line-height:1.3; text-wrap:balance; }
+  h3 { font-size:14px; font-weight:600; color:var(--muted); }
+  .muted { color:var(--muted); } .small { font-size:14px; }
+  .mono { font-family:var(--mono); direction:ltr; unicode-bidi:isolate; letter-spacing:.04em; }
+  .stack { display:flex; flex-direction:column; gap:12px; }
+  .row { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+  /* controls */
+  button, input, select, textarea { font:inherit; color:inherit; margin:0; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:46px; padding:0 18px; border-radius:11px;
+    border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:500; text-decoration:none; cursor:pointer; -webkit-appearance:none; appearance:none; }
+  .btn:hover { border-color:var(--muted); }
+  .btn.primary { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600; }
+  .btn.primary:hover { background:var(--accent-2); border-color:var(--accent-2); }
+  .btn.wa { background:var(--wa); border-color:var(--wa); color:#fff; font-weight:600; }
+  .btn.ghost { background:transparent; border-color:transparent; color:var(--ink-2); padding:0 10px; }
+  .btn.danger { background:transparent; border-color:transparent; color:var(--bad); padding:0 10px; }
+  .btn.wide { width:100%; }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .btn svg { width:18px; height:18px; flex:none; }
+  .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  .field > span { font-size:14px; font-weight:500; color:var(--ink-2); }
+  .field small { font-size:13px; color:var(--muted); line-height:1.45; }
+  input, select, textarea { width:100%; min-height:48px; padding:0 14px; border:1px solid var(--line); border-radius:11px; background:var(--card); -webkit-appearance:none; appearance:none; }
+  select { background-image:linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+    background-position:left 14px center, left 19px center; background-size:5px 5px; background-repeat:no-repeat; padding-left:34px; }
+  input:focus, select:focus, textarea:focus { border-color:var(--accent); outline:none; box-shadow:0 0 0 3px var(--accent-soft); }
+  input[type=file] { padding:10px; min-height:0; }
+  .err { color:var(--bad); font-size:14px; font-weight:500; }
+  .err:empty { display:none; }
+
+  /* surfaces */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:18px; }
+  .card.tight { padding:0; overflow:hidden; }
+  .note { font-size:14px; color:var(--muted); line-height:1.5; }
+  .banner { display:flex; gap:12px; align-items:flex-start; background:var(--accent-soft); border-radius:var(--r); padding:14px 16px; }
+  .banner svg { width:22px; height:22px; flex:none; color:var(--accent); margin-top:2px; }
+  .banner .t { flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; }
+  .banner.warn { background:var(--warn-soft); } .banner.warn svg { color:var(--warn); }
+
+  /* header */
+  .top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:18px; }
+  .top .sub { font-size:14px; color:var(--muted); margin-top:2px; }
+  .keybtn { display:inline-flex; align-items:center; gap:6px; flex:none; min-height:36px; padding:0 12px; border-radius:999px; border:1px solid var(--line);
+    background:var(--card); color:var(--muted); font-size:13.5px; font-weight:600; cursor:pointer; }
+  .keybtn svg { width:15px; height:15px; }
+  .keybtn.open { background:var(--ok-soft); border-color:transparent; color:var(--ok); }
+
+  /* counts */
+  .counts { display:flex; gap:8px; margin-bottom:14px; }
+  .count { flex:1 1 0; min-width:0; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; }
+  .count b { display:block; font-size:24px; font-weight:600; line-height:1.15; font-variant-numeric:tabular-nums; }
+  .count span { display:block; font-size:13px; color:var(--muted); }
+  .count.warn b { color:var(--warn); } .count.bad b { color:var(--bad); } .count.ok b { color:var(--ok); }
+
+  /* list */
+  .search { display:flex; gap:8px; margin-bottom:10px; }
+  .search input { flex:1; min-width:0; }
+  .item { display:flex; align-items:center; gap:12px; padding:12px 16px; color:inherit; text-decoration:none; border-top:1px solid var(--line); cursor:pointer; }
+  .item:first-child { border-top:0; }
+  .item:hover { background:var(--soft); }
+  .avatar { flex:none; width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--soft); color:var(--ink-2); font-weight:600; font-size:16px; }
+  .item .who { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .item .who b { font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .item .who span { font-size:13px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pill { flex:none; display:inline-flex; align-items:center; font-size:12.5px; font-weight:600; line-height:1; padding:6px 10px; border-radius:999px; background:var(--soft); color:var(--muted); white-space:nowrap; }
+  .pill.ok { background:var(--ok-soft); color:var(--ok); } .pill.warn { background:var(--warn-soft); color:var(--warn); } .pill.bad { background:var(--bad-soft); color:var(--bad); }
+  .empty { padding:28px 20px; text-align:center; }
+  .empty b { display:block; font-size:17px; margin-bottom:4px; }
+  ol.how { margin:14px 0 0; padding:0; list-style:none; counter-reset:h; display:flex; flex-direction:column; gap:10px; text-align:start; }
+  ol.how li { counter-increment:h; display:flex; gap:12px; align-items:flex-start; font-size:14.5px; color:var(--ink-2); }
+  ol.how li::before { content:counter(h); flex:none; width:26px; height:26px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; font-size:13px; display:flex; align-items:center; justify-content:center; }
+
+  /* customer */
+  .back { margin:-6px 0 8px; }
+  .who-card { display:flex; gap:14px; align-items:center; }
+  .who-card .avatar { width:52px; height:52px; font-size:20px; }
+  .who-card .t { flex:1; min-width:0; }
+  .facts { display:flex; flex-direction:column; gap:0; margin-top:14px; border-top:1px solid var(--line); }
+  .fact { display:flex; justify-content:space-between; align-items:baseline; gap:12px; padding:10px 0; border-bottom:1px solid var(--line); font-size:15px; }
+  .fact:last-child { border-bottom:0; padding-bottom:0; }
+  .fact span:first-child { color:var(--muted); font-size:14px; flex:none; }
+  .fact span:last-child { text-align:end; min-width:0; overflow-wrap:anywhere; }
+  .state { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .state b { font-size:34px; font-weight:600; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .state.ok b { color:var(--ok); } .state.warn b { color:var(--warn); } .state.bad b { color:var(--bad); } .state.none b { color:var(--muted); font-size:22px; }
+
+  .seg { display:flex; flex-wrap:wrap; gap:8px; }
+  .seg label { position:relative; flex:1 1 calc(25% - 8px); min-width:120px; }
+  .seg input { position:absolute; inset:0; opacity:0; margin:0; width:100%; height:100%; cursor:pointer; }
+  .seg span { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:56px; padding:6px; border:1px solid var(--line);
+    border-radius:11px; background:var(--card); text-align:center; pointer-events:none; }
+  .seg span b { font-weight:600; font-size:15px; } .seg span i { font-style:normal; font-size:12.5px; color:var(--muted); }
+  .seg input:checked + span { border-color:var(--accent); background:var(--accent-soft); box-shadow:inset 0 0 0 1px var(--accent); }
+  .seg input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+  .check { position:relative; display:flex; align-items:flex-start; gap:12px; padding:12px 14px; border:1px solid var(--line); border-radius:11px; cursor:pointer; }
+  .check input { width:22px; height:22px; min-height:0; margin:1px 0 0; padding:0; flex:none; accent-color:var(--accent); -webkit-appearance:auto; appearance:auto; }
+  .check span { display:flex; flex-direction:column; } .check b { font-weight:600; } .check small { font-size:13px; color:var(--muted); }
+  .check:has(input:checked) { border-color:var(--accent); background:var(--accent-soft); }
+  .tag { display:inline-block; font-size:11px; font-weight:600; line-height:18px; padding:0 7px; border-radius:999px; background:var(--accent-soft); color:var(--accent); vertical-align:2px; }
+  .two { display:flex; flex-wrap:wrap; gap:12px; }
+  .two > * { flex:1 1 200px; }
+  .preview { font-size:15px; padding:12px 14px; border-radius:11px; background:var(--soft); color:var(--ink-2); }
+  .preview b { color:var(--ink); }
+
+  .done { border:1.5px solid var(--accent); }
+  .done .code { font:14px/1.55 var(--mono); direction:ltr; text-align:left; word-break:break-all; background:var(--soft); border-radius:10px; padding:12px; -webkit-user-select:all; user-select:all; }
+  .log .entry { display:flex; gap:12px; align-items:center; padding:12px 0; border-top:1px solid var(--line); }
+  .log .entry:first-of-type { border-top:0; }
+  .log .entry .t { flex:1; min-width:0; display:flex; flex-direction:column; font-size:14.5px; }
+  .log .entry .t span { font-size:13px; color:var(--muted); }
+  .help { background:var(--soft); border-radius:11px; padding:12px 14px; font-size:14px; color:var(--ink-2); }
+  .help b { color:var(--ink); }
+  .help ol { margin:6px 0 0; padding-inline-start:20px; display:flex; flex-direction:column; gap:3px; }
+  .confirm { background:var(--bad-soft); color:var(--ink); border-radius:11px; padding:12px 14px; font-size:14px; }
+  .okmsg { color:var(--ok); font-size:14px; font-weight:500; } .okmsg:empty { display:none; }
+  .fact .btn { min-height:34px; padding:0 12px; font-size:14px; }
+  /* the 50x30 mm label, drawn at the printer's own dots */
+  .bar { height:10px; border-radius:999px; background:var(--soft); overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:var(--accent); transition:width .2s; }
+  .steps { margin:0; padding-inline-start:20px; display:flex; flex-direction:column; gap:4px; font-size:14.5px; color:var(--ink-2); }
+  .steps li.now { color:var(--ink); font-weight:600; } .steps li.ok { color:var(--ok); } .steps li.bad { color:var(--bad); }
+  .labelimg { display:block; width:100%; max-width:420px; aspect-ratio:5/3; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:6px; image-rendering:pixelated; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tweetnacl/1.0.3/nacl-fast.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+</head>
+<body>
+<div class="wrap" dir="rtl" lang="he">
+  <div class="top">
+    <div><h1>ניהול מנויים</h1><p class="sub" id="sub">מתאמי TrailDoc</p></div>
+    <button class="keybtn" id="keybtn" type="button"></button>
+  </div>
+  <div id="view" class="stack"><div class="card empty"><b>טוען…</b></div></div>
+</div>
+
+<script type="module">
+import { connect } from "./store.js";
+import { UPDATE_URL } from "./config.js";
+import * as FL from "./flash-lib.js";
+
+/* ---------- licence codes: the same format the adapter checks (adapter/core/licence.h) ---------- */
+const PUBLIC_KEY_HEX = "1f9542f8367a5cd677a537e061cf0df9c108d052059c6d0efc5dfb6ea4761e59"; // the key inside the adapters
+const PERIODS = [[31, "חודש"], [92, "3 חודשים"], [183, "חצי שנה"], [366, "שנה"]];
+// How many vehicles the adapter may be used with (high byte of the plan; adapter/core/licence.h):
+// 10 is the default the adapter assumes, 0 here means no limit.
+const VEHICLES = [1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 0], VEH_DEFAULT = 10;
+const vehLabel = n => n === 0 ? "ללא הגבלה" : n + " רכבים";
+const METHODS = ["ביט", "מזומן", "העברה בנקאית", "ללא תשלום (ניסיון)", "אחר"];
+const DAY = 86400;
+
+const hexToBytes = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
+const bytesToHex = b => Array.from(b, x => x.toString(16).padStart(2, "0")).join("");
+const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+function b64url(bytes) {
+  let out = "", acc = 0, bits = 0;
+  for (const b of bytes) { acc = (acc << 8) | b; bits += 8; while (bits >= 6) { bits -= 6; out += B64[(acc >> bits) & 63]; } acc &= (1 << bits) - 1; }
+  if (bits) out += B64[(acc << (6 - bits)) & 63];
+  return out;
+}
+function unb64url(s) {
+  const out = []; let acc = 0, bits = 0;
+  for (const c of s) { const v = B64.indexOf(c); if (v < 0) throw new Error("bad"); acc = (acc << 6) | v; bits += 6; if (bits >= 8) { bits -= 8; out.push((acc >> bits) & 255); acc &= (1 << bits) - 1; } }
+  return Uint8Array.from(out);
+}
+// terms: version 1, adapter id (6), issued (u32 LE), expires (u32 LE), plan (u16 LE); signed with the prefix "DIAGLIC1"
+function makeCode(secretKey64, adapterHex, issued, expires, plan = 1) {
+  const t = new Uint8Array(17), dv = new DataView(t.buffer);
+  t[0] = 1; t.set(hexToBytes(adapterHex), 1); dv.setUint32(7, issued, true); dv.setUint32(11, expires, true); dv.setUint16(15, plan, true);
+  const msg = new Uint8Array(8 + 17); msg.set(new TextEncoder().encode("DIAGLIC1")); msg.set(t, 8);
+  const raw = new Uint8Array(81); raw.set(t); raw.set(nacl.sign.detached(msg, secretKey64), 17);
+  return b64url(raw);
+}
+
+/* ---------- the signing key: encrypted with your password, on this device (and in the cloud if chosen) ---------- */
+let secretKey = null, lockTimer = null;
+const KEY_STORE = "diag-admin-key";
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
+async function passKey(pass, salt) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", salt, iterations: 600000, hash: "SHA-256"}, base, {name: "AES-GCM", length: 256}, false, ["encrypt", "decrypt"]);
+}
+async function sealSeed(seed, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({name: "AES-GCM", iv}, await passKey(pass, salt), seed));
+  const all = new Uint8Array(16 + 12 + ct.length); all.set(salt); all.set(iv, 16); all.set(ct, 28);
+  return "DIAGKEY1." + b64url(all);
+}
+async function openSeed(blob, pass) {
+  const all = unb64url(blob.replace(/^DIAGKEY1\./, "").trim());
+  const seed = new Uint8Array(await crypto.subtle.decrypt({name: "AES-GCM", iv: all.slice(16, 28)}, await passKey(pass, all.slice(0, 16)), all.slice(28)));
+  return seed;
+}
+function keyFromSeed(seed) {  // refuses any key that does not match the adapters' public key
+  const kp = nacl.sign.keyPair.fromSeed(seed);
+  if (bytesToHex(kp.publicKey) !== PUBLIC_KEY_HEX) throw new Error("wrongkey");
+  return kp.secretKey;
+}
+// A copy can also live in the owner's database (meta/key), sealed the same way, so any device
+// signed in with the owner's Google account needs only the password (firestore.rules: owner only).
+const MIN_PW = 12;
+const cloudBlob = () => meta.key?.blob || null;
+const keyBlob = () => lsGet(KEY_STORE) || cloudBlob();
+async function saveCloud(sealed) { await db.doc("meta/key").set({blob: sealed, t: now()}); }
+async function unlockWith(pw) {  // tries this device's copy, then the cloud copy
+  const local = lsGet(KEY_STORE), cloud = cloudBlob();
+  for (const b of [local, cloud]) {
+    if (!b) continue;
+    let seed; try { seed = await openSeed(b, pw); } catch (x) { continue; }
+    const sk = keyFromSeed(seed); seed.fill(0);
+    if (b === cloud && b !== local) lsSet(KEY_STORE, cloud);  // keep a copy here too
+    await openUpdateKey(pw);
+    unlocked(sk); return;
+  }
+  throw new Error("pw");
+}
+// The update key opens the published firmware files (DiagLicence\update-key.txt), for preparing new
+// adapters here. It is kept the same way as the signing key, sealed with the same password (meta/ukey).
+let updateKey = null;
+const UKEY = "DIAGUPD1.";
+async function openUpdateKey(pw) {
+  if (!meta.ukey?.blob) return;
+  try { updateKey = await openSeed(meta.ukey.blob.slice(UKEY.length), pw); } catch (x) { updateKey = null; }
+}
+async function saveUpdateKey(key, pw) {
+  const blob = UKEY + (await sealSeed(key, pw)).replace(/^DIAGKEY1\./, "");
+  await db.doc("meta/ukey").set({blob, t: now()});
+  meta = {...meta, ukey: {blob, t: now()}};
+}
+function unlocked(sk) {
+  secretKey = sk; touch(); renderLock();
+}
+function lock() { if (secretKey) secretKey.fill(0); secretKey = null; if (updateKey) updateKey.fill(0); updateKey = null; clearTimeout(lockTimer); renderLock(); render(); }
+function touch() { clearTimeout(lockTimer); lockTimer = setTimeout(lock, 15 * 60 * 1000); }  // locks itself after 15 idle minutes
+document.addEventListener("pointerdown", () => { if (secretKey) touch(); });
+
+
+const ICON = {
+  lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  open: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.8"/></svg>',
+  key: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></svg>',
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 13.9c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.2-4.6-4.1-4.7-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.1.1.6-.1 1.2z"/></svg>',
+  copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+};
+function renderLock() {
+  const b = document.getElementById("keybtn"), stored = !!keyBlob();
+  b.className = "keybtn" + (secretKey ? " open" : "");
+  b.innerHTML = secretKey ? ICON.open + "מפתח פתוח · נעל" : ICON.lock + (stored ? "מפתח נעול" : "אין מפתח");
+  b.onclick = () => secretKey ? lock() : go({v: "key"});
+}
+
+/* ---------- customers (the owner's Firebase database: only the owner's Google account can read or write it) ---------- */
+let who = "", signOut = () => {};
+let db = null, customers = [], adapters = [], meta = {}, downloads = null, loaded = false, loadNote = "", state = {v: "list", q: ""};
+const adapterRec = id => adapters.find(a => a.id === id);
+const ownerOf = id => customers.find(c => c.adapter === id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const now = () => Math.floor(Date.now() / 1000);
+const fmtDate = ts => new Date(ts * 1000).toLocaleDateString("he-IL", {day: "numeric", month: "long", year: "numeric"});
+const fmtShort = ts => new Date(ts * 1000).toLocaleDateString("he-IL", {day: "numeric", month: "numeric", year: "2-digit"});
+const cleanId = s => (s || "").toUpperCase().replace(/[^0-9A-F]/g, "");
+const idGroups = id => (id || "").match(/.{1,4}/g)?.join("-") || "";
+const initial = n => (n || "?").trim().charAt(0) || "?";
+const daysLeft = c => Math.ceil((c.expires - now()) / DAY);
+function status(c) {
+  if (!c.expires) return {cls: "", txt: "אין מנוי", rank: 3};
+  const d = daysLeft(c);
+  if (d <= 0) return {cls: "bad", txt: d === 0 ? "הסתיים היום" : `הסתיים לפני ${-d} ימים`, rank: 1};
+  if (d <= 7) return {cls: "warn", txt: d === 1 ? "מסתיים מחר" : `עוד ${d} ימים`, rank: 0};
+  return {cls: "ok", txt: `עד ${fmtShort(c.expires)}`, rank: 2};
+}
+const hasKey = () => !!(secretKey || keyBlob());
+
+function go(s) { state = {...state, ...s}; render(); window.scrollTo(0, 0); }
+function render() {
+  const v = document.getElementById("view");
+  document.getElementById("sub").textContent = customers.length ? `מתאמי TrailDoc · ${customers.length} לקוחות` : "מתאמי TrailDoc";
+  if (state.v === "key") return viewKey(v);
+  if (state.v === "edit") return viewEdit(v);
+  if (state.v === "cust") return viewCustomer(v);
+  if (state.v === "adapters") return viewAdapters(v);
+  if (state.v === "label") return viewLabel(v);
+  if (state.v === "backup") return viewBackup(v);
+  if (state.v === "flash") return viewFlash(v);
+  viewList(v);
+}
+
+function keyBanner() {
+  return hasKey() ? "" : `<div class="banner">${ICON.key}<div class="t"><p><b>צריך להכניס את מפתח החתימה פעם אחת</b><br><span class="small muted">בלעדיו אפשר לנהל את הרשימה, אבל לא ליצור קודים.</span></p>
+    <div><button class="btn primary" type="button" id="tokey">הכנסת מפתח</button></div></div></div>`;
+}
+
+function viewList(v) {
+  const t = now(), active = customers.filter(c => c.expires > t), soon = active.filter(c => c.expires - t <= 7 * DAY), ended = customers.filter(c => c.expires && c.expires <= t);
+  const q = state.q.trim().toLowerCase(), qd = cleanId(state.q);
+  const shown = customers.filter(c => !q || (c.name || "").toLowerCase().includes(q) || (c.phone || "").replace(/\D/g, "").includes(q.replace(/\D/g, "") || "~") || (qd.length >= 3 && (c.adapter || "").includes(qd)))
+    .sort((a, b) => status(a).rank - status(b).rank || (a.expires || 0) - (b.expires || 0) || (a.name || "").localeCompare(b.name || "", "he"));
+  const list = !loaded ? `<div class="card empty"><b>טוען את הלקוחות…</b><span class="note">${esc(loadNote)}</span></div>`
+    : !customers.length ? `<div class="card"><div class="empty" style="padding:8px 4px"><b>עוד אין לקוחות</b><span class="note">ככה זה עובד:</span></div>
+        <ol class="how"><li>מוסיפים לקוח: שם, טלפון ומספר המתאם שלו.</li><li>הלקוח משלם לך בביט או במזומן.</li><li>בוחרים כמה זמן, יוצרים קוד ושולחים לו בוואטסאפ.</li><li>הלקוח מדביק את הקוד באפליקציה, והמתאם נפתח עד התאריך שבחרת.</li></ol></div>`
+    : !shown.length ? `<div class="card empty"><b>לא נמצא</b><span class="note">אף לקוח לא מתאים לחיפוש.</span></div>`
+    : `<div class="card tight">${shown.map(c => { const s = status(c);
+        return `<a class="item" href="#" data-id="${esc(c.id)}"><span class="avatar">${esc(initial(c.name))}</span>
+          <span class="who"><b>${esc(c.name || "ללא שם")}${c.fleet ? ` <span class="tag">צי</span>` : ""}</b><span>${c.adapter ? `מתאם <span class="mono">${esc(idGroups(c.adapter))}</span>` : "אין עדיין מספר מתאם"}</span></span>
+          <span class="pill ${s.cls}">${esc(s.txt)}</span></a>`; }).join("")}</div>`;
+  v.innerHTML = (db === null && loaded ? `<div class="banner warn">${ICON.lock}<div class="t"><p>${esc(loadNote)}</p></div></div>` : "") + keyBanner() +
+    (customers.length ? `<div class="counts"><div class="count ok"><b>${active.length}</b><span>פעילים</span></div>
+      <div class="count warn"><b>${soon.length}</b><span>נגמר השבוע</span></div><div class="count bad"><b>${ended.length}</b><span>הסתיימו</span></div></div>
+      <div class="search"><input id="q" type="search" placeholder="חיפוש: שם, טלפון או מתאם" value="${esc(state.q)}" aria-label="חיפוש"></div>` : "") +
+    list + `<button class="btn primary wide" id="add" type="button" ${db ? "" : "disabled"}>הוספת לקוח</button>` + stockCard() +
+    (db ? `<div class="card stack"><h3>כלים</h3><div class="two"><button class="btn" id="toad" type="button">מתאמים ומדבקות</button><button class="btn" id="tofl" type="button">צריבת מתאם</button></div>
+      <div class="two"><button class="btn" id="tobk" type="button">גיבוי</button><button class="btn ghost" id="out" type="button">יציאה מהחשבון</button></div>
+      <p class="note" ${backupDue() ? 'style="color:var(--warn)"' : ""}>${esc(backupLine())}</p><p class="note">מחובר כ־<span dir="ltr">${esc(who)}</span></p></div>` : "");
+  const ta = document.getElementById("toad"); if (ta) ta.onclick = () => go({v: "adapters", msg: "", err: ""});
+  const tb = document.getElementById("tobk"); if (tb) tb.onclick = () => go({v: "backup", msg: "", err: "", restore: null});
+  const tf = document.getElementById("tofl"); if (tf) tf.onclick = () => go({v: "flash", fl: null});
+  const so = document.getElementById("out"); if (so) so.onclick = () => signOut();
+  const qi = document.getElementById("q");
+  if (qi) qi.oninput = e => { state.q = e.target.value; const pos = qi.selectionStart; viewList(v); const n = document.getElementById("q"); n.focus(); n.setSelectionRange(pos, pos); };
+  document.getElementById("add").onclick = () => go({v: "edit", id: null, preAdapter: null});
+  const tk = document.getElementById("tokey"); if (tk) tk.onclick = () => go({v: "key"});
+  v.querySelectorAll("[data-id]").forEach(a => a.onclick = e => { e.preventDefault(); go({v: "cust", id: a.dataset.id, result: null, err: ""}); });
+  v.querySelectorAll("[data-aid]").forEach(a => a.onclick = e => { e.preventDefault(); go({v: "label", aid: a.dataset.aid, from: "list", editpw: false, msg: "", err: ""}); });
+}
+
+// adapters that were prepared but have no customer yet, so they are not lost below an empty customer list
+function stockCard() {
+  const stock = adapters.filter(a => !ownerOf(a.id)).sort((a, b) => (b.prepared || "").localeCompare(a.prepared || "") || a.id.localeCompare(b.id));
+  if (!db || !stock.length) return "";
+  return `<div class="card tight"><h3 style="margin:4px 4px 6px">מתאמים בלי לקוח (${stock.length})</h3>${stock.map(a =>
+    `<a class="item" href="#" data-aid="${esc(a.id)}"><span class="who"><b class="mono">${esc(idGroups(a.id))}</b><span>במלאי${a.prepared ? " · הוכן " + esc(String(a.prepared).slice(0, 10)) : ""}</span></span><span class="pill">פתיחה</span></a>`).join("")}</div>`;
+}
+
+function viewEdit(v) {
+  const c = customers.find(x => x.id === state.id) || {};
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ ${c.id ? "חזרה ללקוח" : "חזרה לרשימה"}</button></div>
+    <form class="card stack" id="f" novalidate><h2>${c.id ? "עריכת פרטים" : "לקוח חדש"}</h2>
+      <label class="field"><span>שם</span><input id="n" value="${esc(c.name)}" autocomplete="off"></label>
+      <label class="field"><span>טלפון</span><input id="p" type="tel" inputmode="tel" value="${esc(c.phone)}" autocomplete="off" dir="ltr" placeholder="050-1234567"><small>לשליחת הקוד בוואטסאפ.</small></label>
+      <label class="field"><span>מספר המתאם</span><input id="a" class="mono" value="${esc(idGroups(c.adapter || (c.id ? "" : state.preAdapter || "")))}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="3C84-27A1-B0F4" dir="ltr">
+        <small>אפשר להשאיר ריק ולהוסיף אחר כך. בלי המספר אי אפשר ליצור קוד.</small></label>
+      <div class="help"><b>מה זה מספר המתאם?</b> לכל מתאם יש מספר קבוע משלו, 12 תווים (ספרות ואותיות A–F). הקוד שאתה יוצר עובד רק על המתאם עם המספר הזה.
+        <ol><li>הלקוח מתחבר עם הטלפון לרשת ה־Wi-Fi של המתאם ופותח את האפליקציה.</li><li>במסך "הפעלת מנוי" מופיע "מספר המתאם" עם כפתור "העתק".</li><li>הלקוח שולח לך את המספר, ואתה מדביק אותו כאן.</li></ol>
+        <span class="muted">המספר כתוב גם על המדבקה של המתאם.</span></div>
+      <label class="field"><span>הערה</span><input id="o" value="${esc(c.note)}" autocomplete="off" placeholder="למשל: 2 טרקסטרים, מושב…"></label>
+      <p class="err" id="e" role="alert"></p>
+      <button class="btn primary wide" type="submit">${c.id ? "שמור שינויים" : "הוסף לקוח"}</button>
+      ${c.id ? `<div id="delbox"><button class="btn danger" type="button" id="del">מחיקת הלקוח</button></div>` : ""}
+    </form>`;
+  document.getElementById("back").onclick = () => go(c.id ? {v: "cust"} : state.preAdapter ? {v: "label", aid: state.preAdapter, preAdapter: null} : {v: "list"});
+  document.getElementById("f").onsubmit = async e => {
+    e.preventDefault();
+    const name = document.getElementById("n").value.trim(), adapter = cleanId(document.getElementById("a").value), err = document.getElementById("e");
+    if (!name) return (err.textContent = "חסר שם.");
+    if (adapter && adapter.length !== 12) return (err.textContent = `מספר המתאם צריך להיות בדיוק 12 תווים; הוקלדו ${adapter.length}.`);
+    const dup = adapter && customers.find(x => x.adapter === adapter && x.id !== c.id);
+    if (dup) return (err.textContent = `המתאם הזה כבר רשום אצל ${dup.name}.`);
+    const doc = {name, adapter, phone: document.getElementById("p").value.trim(), note: document.getElementById("o").value.trim(), updated: now()};
+    try {
+      if (c.id) { await db.doc("customers/" + c.id).update(doc); go({v: "cust", id: c.id}); }
+      else { const ref = db.collection("customers").doc(); await ref.set({...doc, created: now(), expires: null, log: []}); go({v: "cust", id: ref.id, result: null}); }
+    } catch (x) { err.textContent = "השמירה נכשלה. בדוק את החיבור לאינטרנט ונסה שוב."; }
+  };
+  const del = document.getElementById("del");
+  if (del) del.onclick = () => {  // asks on the page itself; the viewer blocks confirm() dialogs
+    document.getElementById("delbox").innerHTML = `<div class="confirm stack"><p>למחוק את <b>${esc(c.name)}</b> ואת כל ההיסטוריה שלו? קוד שכבר נשלח ימשיך לעבוד עד שיפוג.</p>
+      <div class="row"><button class="btn primary" type="button" id="delyes" style="background:var(--bad);border-color:var(--bad);color:#fff">כן, למחוק</button><button class="btn" type="button" id="delno">ביטול</button></div></div>`;
+    document.getElementById("delno").onclick = () => viewEdit(v);
+    document.getElementById("delyes").onclick = async () => { try { await db.doc("customers/" + c.id).delete(); go({v: "list"}); } catch (x) { document.getElementById("e").textContent = "המחיקה נכשלה."; } };
+  };
+}
+
+function viewCustomer(v) {
+  const c = customers.find(x => x.id === state.id);
+  if (!c) return go({v: "list"});
+  const per = state.per ?? 31, active = c.expires && c.expires > now(), d = c.expires ? daysLeft(c) : null;
+  const stateHtml = !c.expires ? `<div class="state none"><b>אין מנוי</b></div>`
+    : active ? `<div class="state ${d <= 7 ? "warn" : "ok"}"><b>${d}</b><span>${d === 1 ? "יום נשאר" : "ימים נשארו"} · בתוקף עד ${fmtDate(c.expires)}</span></div>`
+    : `<div class="state bad"><b>הסתיים</b><span>ב־${fmtDate(c.expires)}</span></div>`;
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ כל הלקוחות</button></div>
+    <div class="card"><div class="who-card"><span class="avatar">${esc(initial(c.name))}</span><div class="t"><h2>${esc(c.name)}</h2>${c.note ? `<p class="note">${esc(c.note)}</p>` : ""}</div>
+      <button class="btn ghost" id="edit" type="button">עריכה</button></div>
+      <div class="facts"><div class="fact"><span>מספר מתאם</span><span>${c.adapter ? `<span class="mono">${esc(idGroups(c.adapter))}</span> <button class="btn" id="lbl" type="button">מדבקה</button>` : `<span class="muted">עוד לא הוזן</span>`}</span></div>
+        <div class="fact"><span>טלפון</span><span dir="ltr">${esc(c.phone || "—")}</span></div></div></div>
+
+    <div class="card stack"><h3>מנוי</h3>${stateHtml}</div>
+
+    <div class="card stack"><h2>${active ? "הארכת המנוי" : "מנוי חדש"}</h2>
+      ${!c.adapter ? `<div class="banner warn">${ICON.lock}<div class="t"><p>כדי ליצור קוד צריך את מספר המתאם של ${esc(c.name)}.</p><div><button class="btn" id="needid" type="button">הוספת מספר מתאם</button></div></div></div>` : `
+      <div class="seg" role="radiogroup" aria-label="לכמה זמן">${PERIODS.map(([days, t]) =>
+        `<label><input type="radio" name="per" value="${days}" ${per === days ? "checked" : ""}><span><b>${t}</b><i>${days} ימים</i></span></label>`).join("")}</div>
+      <label class="check"><input type="checkbox" id="fl" ${(state.fleet ?? !!c.fleet) ? "checked" : ""}><span><b>כולל מסך צי רכבים</b><small>ללקוחות עם כמה כלים: השכרה, משק, מושב.</small></span></label>
+      <label class="field"><span>מספר רכבים שאפשר לחבר</span><select id="vn">${VEHICLES.map(n => `<option value="${n}" ${(state.vehicles ?? c.vehicles ?? VEH_DEFAULT) === n ? "selected" : ""}>${vehLabel(n)}${n === VEH_DEFAULT ? " (רגיל)" : ""}</option>`).join("")}</select>
+        <small>המתאם זוכר את הרכבים שחובר אליהם. כל קוד חדש מתחיל את הרשימה מחדש.</small></label>
+      <div class="two"><label class="field"><span>איך שילם</span><select id="m">${METHODS.map(m => `<option ${state.method === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
+        <label class="field"><span>סכום (₪)</span><input id="amt" type="number" inputmode="decimal" min="0" step="1" value="${esc(state.amount ?? "")}" dir="ltr" placeholder="0"></label></div>
+      <p class="preview" id="pv"></p>
+      ${secretKey ? "" : hasKey() ? `<label class="field"><span>סיסמת המפתח</span><input id="pw" type="password" autocomplete="current-password"><small>נדרשת פעם ב־15 דקות.</small></label>` : keyBanner()}
+      <p class="err" id="e" role="alert">${esc(state.err || "")}</p>
+      ${hasKey() ? `<button class="btn primary wide" id="go" type="button">צור קוד מנוי</button>` : ""}`}
+    </div>
+    <div id="res">${state.result ? resultHtml(c, state.result) : ""}</div>
+    ${c.log?.length ? `<div class="card log"><h3 style="margin-bottom:4px">תשלומים וקודים</h3>${c.log.slice().reverse().map((l, i) =>
+      `<div class="entry"><div class="t"><b>${esc(l.label)} · עד ${fmtShort(l.to)}</b><span>${fmtShort(l.t)}${l.method ? " · " + esc(l.method) : ""}${l.amount ? " · ₪" + esc(l.amount) : ""}</span></div>
+        <button class="btn ghost" type="button" data-code="${esc(l.code)}">${ICON.copy}העתק קוד</button></div>`).join("")}</div>` : ""}`;
+
+  document.getElementById("back").onclick = () => go({v: "list", result: null, err: "", fleet: undefined, vehicles: undefined});
+  document.getElementById("edit").onclick = () => go({v: "edit"});
+  const nid = document.getElementById("needid"); if (nid) nid.onclick = () => go({v: "edit"});
+  const lb = document.getElementById("lbl"); if (lb) lb.onclick = () => go({v: "label", aid: c.adapter, from: "cust", msg: "", err: ""});
+  const tk = document.getElementById("tokey"); if (tk) tk.onclick = () => go({v: "key"});
+  v.querySelectorAll("[data-code]").forEach(b => b.onclick = () => copy(b.dataset.code, b));
+  bindResult();
+  if (!c.adapter) return;
+  const preview = () => {
+    const days = +(v.querySelector("input[name=per]:checked")?.value || 31), from = Math.max(now(), c.expires || 0);
+    document.getElementById("pv").innerHTML = active ? `ממשיך מהסוף הנוכחי. בתוקף עד <b>${fmtDate(from + days * DAY)}</b>.` : `מתחיל היום. בתוקף עד <b>${fmtDate(from + days * DAY)}</b>.`;
+  };
+  preview();
+  v.querySelectorAll("input[name=per]").forEach(r => r.onchange = () => { state.per = +r.value; preview(); });
+  const goBtn = document.getElementById("go");
+  if (goBtn) goBtn.onclick = async () => {
+    const e = document.getElementById("e");
+    state.method = document.getElementById("m").value; state.amount = document.getElementById("amt").value;
+    const fleet = document.getElementById("fl").checked; state.fleet = fleet;
+    const vehicles = +document.getElementById("vn").value; state.vehicles = vehicles;
+    if (!secretKey) {  // unlock with the password typed here
+      const pw = document.getElementById("pw").value;
+      if (!pw) return (e.textContent = "הקלד את סיסמת המפתח.");
+      goBtn.disabled = true; goBtn.textContent = "פותח את המפתח…";
+      try { await unlockWith(pw); }
+      catch (x) { goBtn.disabled = false; goBtn.textContent = "צור קוד מנוי"; return (e.textContent = "הסיסמה לא נכונה."); }
+    }
+    const days = state.per ?? 31, issued = now(), from = Math.max(issued, c.expires || 0), expires = from + days * DAY;
+    // plan bits, as the adapter reads them: 1 faults, 2 fleet screen; high byte: vehicles (0 = default 10, 255 = no limit)
+    const plan = (fleet ? 3 : 1) | (vehicles === VEH_DEFAULT ? 0 : vehicles === 0 ? 255 : vehicles) << 8;
+    const code = makeCode(secretKey, c.adapter, issued, expires, plan);
+    const label = (PERIODS.find(p => p[0] === days) || [0, days + " ימים"])[1] + (fleet ? " + צי" : "") + (vehicles === VEH_DEFAULT ? "" : " · " + vehLabel(vehicles));
+    const entry = {t: issued, days, label, from, to: expires, plan, method: state.method, amount: state.amount ? +state.amount : null, code};
+    goBtn.disabled = true; goBtn.textContent = "שומר…";
+    try {
+      await db.doc("customers/" + c.id).update({expires, fleet, vehicles, updated: issued, log: [...(c.log || []), entry].slice(-60)});
+      state.result = {code, expires}; state.err = ""; state.amount = ""; state.fleet = undefined; state.vehicles = undefined;
+    } catch (x) { state.err = "הקוד נוצר אבל לא נשמר ברשימה (אין חיבור?). העתק אותו עכשיו."; state.result = {code, expires, unsaved: true}; }
+    render();
+    document.getElementById("res")?.scrollIntoView({block: "start", behavior: "smooth"});
+  };
+}
+
+function waLink(c, code, expires) {
+  let p = (c.phone || "").replace(/[^\d+]/g, "");
+  if (p.startsWith("+")) p = p.slice(1); else if (p.startsWith("0")) p = "972" + p.slice(1);
+  const text = `שלום ${c.name}, זה קוד המנוי ל־TrailDoc, למתאם ${idGroups(c.adapter)}, בתוקף עד ${fmtDate(expires)}:\n\n${code}\n\nבאפליקציה: מסך "הפעלת מנוי" ← מדביקים את הקוד ← "הפעל מנוי".`;
+  return `https://wa.me/${p.length >= 9 ? p : ""}?text=${encodeURIComponent(text)}`;
+}
+function resultHtml(c, r) {
+  return `<div class="card done stack"><h2>${r.unsaved ? "הקוד נוצר (לא נשמר ברשימה)" : "הקוד מוכן"}</h2>
+    <p class="note">בתוקף עד ${fmtDate(r.expires)}. שלח אותו ל${esc(c.name)}; הוא מדביק אותו באפליקציה במסך "הפעלת מנוי".</p>
+    <div class="code" id="code">${esc(r.code)}</div>
+    <a class="btn wa wide" href="${waLink(c, r.code, r.expires)}" target="_blank" rel="noopener">${ICON.wa}שליחה בוואטסאפ</a>
+    <button class="btn wide" type="button" id="copy">${ICON.copy}העתקת הקוד</button></div>`;
+}
+function bindResult() {
+  const b = document.getElementById("copy");
+  if (b) b.onclick = () => copy(document.getElementById("code").textContent, b);
+}
+function copy(text, btn) {
+  const html = btn.innerHTML, done = () => { btn.textContent = "הועתק"; setTimeout(() => (btn.innerHTML = html), 1500); };
+  try { navigator.clipboard.writeText(text).then(done, selectCode); } catch (e) { selectCode(); }
+}
+function selectCode() { const el = document.getElementById("code"); if (!el) return; const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+
+/* ---------- the signing key: this device, and optionally the cloud ---------- */
+function viewKey(v) {
+  const local = lsGet(KEY_STORE), cloud = cloudBlob(), stored = local || cloud;
+  const pwFields = (a, b, ac) => `<div class="two"><label class="field"><span>סיסמה${ac === "new-password" && cloud ? " חדשה" : ""}</span><input id="${a}" type="password" autocomplete="${ac}"></label>
+        <label class="field"><span>שוב, לאימות</span><input id="${b}" type="password" autocomplete="${ac}"></label></div>`;
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ חזרה</button></div>
+    ${stored && !secretKey ? `<div class="card stack"><h2>פתיחת המפתח</h2>
+      <p class="note">${cloud ? "המפתח שמור בענן של החשבון שלך, נעול בסיסמה. מקלידים אותה, וזהו." : "המפתח שמור במכשיר הזה, נעול בסיסמה שלך."}</p>
+      <label class="field"><span>סיסמה</span><input id="upw" type="password" autocomplete="current-password"></label>
+      <p class="err" id="ue" role="alert"></p><button class="btn primary wide" id="ugo" type="button">פתיחה</button></div>` : ""}
+    ${secretKey && db ? `<div class="card stack" id="cloudcard"><h2>${cloud ? "המפתח שמור בענן" : "שמירה בענן: בלי קבצים בטלפון"}</h2>
+      ${cloud
+        ? `<p class="okmsg">נשמר ב־${esc(fmtDate(meta.key.t || now()))}.</p>
+           <p class="note">בכל טלפון או מחשב: נכנסים לדף עם חשבון Google שלך, לוחצים על "מפתח נעול" ומקלידים את הסיסמה. הקובץ במחשב נשאר הגיבוי.</p>
+           <p class="note">החלפת הסיסמה מחליפה אותה בענן ובמכשיר הזה. במכשירים אחרים פותחים פעם אחת עם הסיסמה החדשה.</p>`
+        : `<p class="note">המפתח יישמר מוצפן במאגר הפרטי שלך ב־Firebase. רק חשבון Google שלך יכול לקרוא אותו, ובלי הסיסמה אין בו שום תועלת. אחרי זה, בכל טלפון או מחשב שנכנסת בו עם חשבון Google שלך מספיק להקליד את הסיסמה.</p>
+           <p class="note">כל ההגנה היא הסיסמה, לכן היא צריכה להיות לפחות ${MIN_PW} תווים. הכי טוב משפט של כמה מילים שרק אתה מכיר, ולא סיסמה שמשמשת לדבר אחר. היא תחליף גם את הסיסמה במכשיר הזה.</p>`}
+      ${pwFields("cp", "cp2", "new-password")}
+      <p class="err" id="ce" role="alert"></p><p class="okmsg" id="cok">${esc(state.kmsg || "")}</p>
+      <button class="btn ${cloud ? "" : "primary "}wide" id="cgo" type="button">${cloud ? "החלפת הסיסמה" : "שמירה בענן"}</button>
+      ${cloud ? `<div id="cdelbox"><button class="btn danger" id="cdel" type="button">הסרת המפתח מהענן</button></div>` : ""}</div>` : ""}
+    ${secretKey && db ? `<div class="card stack"><h2>מפתח העדכונים (לצריבת מתאמים)</h2>
+      ${meta.ukey ? `<p class="okmsg">${updateKey ? "שמור ופתוח." : "שמור. ייפתח עם הסיסמה של המפתח."}</p>`
+        : `<p class="note">כדי לצרוב מתאם חדש מהדף הזה צריך פעם אחת גם את הקובץ update-key.txt מהמחשב (באותה תיקייה, DiagLicence). הוא נשמר מוצפן בסיסמה של מפתח החתימה, כמו המפתח עצמו.</p>
+           <label class="field"><span>הקובץ update-key.txt</span><input id="uf" type="file" accept=".txt,text/plain"></label>
+           <label class="field"><span>סיסמת המפתח</span><input id="ufp" type="password" autocomplete="current-password"><small>הסיסמה שבה אתה פותח את מפתח החתימה.</small></label>
+           <p class="err" id="ufe" role="alert"></p><button class="btn wide" id="ufgo" type="button">שמירה</button>`}</div>` : ""}
+    ${secretKey && !cloud ? `<div class="card stack"><h2>העברה ידנית לטלפון או למחשב נוסף</h2>
+      <p class="note">אם לא שומרים בענן: זה המפתח, מוצפן בסיסמה שלך. שלח אותו לעצמך (למשל בוואטסאפ), ובמכשיר השני פתח את הדף הזה ← "אין מפתח" ← הדבק אותו בשדה "מפתח מוצפן" עם אותה סיסמה. בלי הסיסמה הוא חסר ערך.</p>
+      <div class="done"><div class="code" id="code">${esc(local || "")}</div></div><button class="btn wide" type="button" id="copy">${ICON.copy}העתקה</button></div>` : ""}
+    ${!stored || secretKey ? `<div class="card stack"><h2>${stored ? "החלפת המפתח במכשיר הזה" : "הכנסת מפתח החתימה"}</h2>
+      <p class="note">${stored ? "רק אם צריך להכניס את המפתח מחדש." : "פעם אחת. בוחרים <b>אחת</b> משתי הדרכים:"}</p>
+      <label class="field"><span>במחשב: הקובץ signing-key.txt</span><input id="kf" type="file" accept=".txt,text/plain"><small>נמצא ב־C:\\Users\\win11\\DiagLicence</small></label>
+      <label class="field"><span>בטלפון: המפתח המוצפן שהעברת מהמחשב</span><input id="kb" class="mono" autocomplete="off" spellcheck="false" dir="ltr" placeholder="DIAGKEY1…"></label>
+      ${pwFields("kp", "kp2", "new-password")}
+      <p class="note">לפחות ${MIN_PW} תווים, ולא סיסמה שמשמשת לדבר אחר. שכחת? מכניסים שוב מהקובץ במחשב.${cloud ? " גם העותק בענן יינעל בסיסמה הזו." : ""}</p>
+      <p class="err" id="ke" role="alert"></p>
+      <button class="btn wide" id="kgo" type="button">שמירה</button></div>` : ""}
+    ${local ? `<div class="card stack" id="kdelbox"><button class="btn danger" id="kdel" type="button">הסרת המפתח מהמכשיר הזה</button></div>` : ""}`;
+  document.getElementById("back").onclick = () => go({v: "list", kmsg: ""});
+  bindResult();
+
+  const ug = document.getElementById("ugo");
+  if (ug) ug.onclick = async () => {
+    ug.disabled = true; ug.textContent = "פותח…";
+    try { await unlockWith(document.getElementById("upw").value); go({v: "list"}); }
+    catch (x) { ug.disabled = false; ug.textContent = "פתיחה"; document.getElementById("ue").textContent = x.message === "wrongkey" ? "המפתח השמור לא תואם למתאמים." : "הסיסמה לא נכונה."; }
+  };
+
+  const newPw = (a, b, err) => {
+    const pw = document.getElementById(a).value;
+    if (pw.length < MIN_PW) { err.textContent = `הסיסמה צריכה להיות לפחות ${MIN_PW} תווים.`; return null; }
+    if (pw !== document.getElementById(b).value) { err.textContent = "שתי הסיסמאות לא זהות."; return null; }
+    return pw;
+  };
+
+  const cg = document.getElementById("cgo");
+  if (cg) cg.onclick = async () => {
+    const e = document.getElementById("ce"); e.textContent = "";
+    const pw = newPw("cp", "cp2", e); if (!pw) return;
+    cg.disabled = true; cg.textContent = "מצפין ושומר…";
+    try {
+      const seed = secretKey.slice(0, 32), sealed = await sealSeed(seed, pw); seed.fill(0);
+      await saveCloud(sealed);
+      if (updateKey) await saveUpdateKey(updateKey, pw);
+      lsSet(KEY_STORE, sealed);
+      meta = {...meta, key: {blob: sealed, t: now()}};
+      state.kmsg = cloud ? "הסיסמה הוחלפה." : "נשמר בענן. מעכשיו בכל מכשיר מספיקה הסיסמה.";
+      renderLock(); viewKey(v);
+    } catch (x) { cg.disabled = false; cg.textContent = cloud ? "החלפת הסיסמה" : "שמירה בענן"; e.textContent = "השמירה בענן נכשלה. בדוק את החיבור ונסה שוב."; }
+  };
+
+  const cd = document.getElementById("cdel");
+  if (cd) cd.onclick = () => {
+    document.getElementById("cdelbox").innerHTML = `<div class="confirm stack"><p>להסיר את המפתח מהענן? מכשירים שכבר פתחו אותו שומרים עותק משלהם. במכשיר חדש יצטרכו שוב את הקובץ מהמחשב.</p>
+      <div class="row"><button class="btn" type="button" id="cyes">כן, להסיר מהענן</button><button class="btn ghost" type="button" id="cno">ביטול</button></div></div>`;
+    document.getElementById("cno").onclick = () => viewKey(v);
+    document.getElementById("cyes").onclick = async () => {
+      try { await db.doc("meta/key").delete(); const {key, ...rest} = meta; meta = rest; renderLock(); viewKey(v); }
+      catch (x) { document.getElementById("cdelbox").innerHTML = `<p class="err">ההסרה נכשלה. בדוק את החיבור ונסה שוב.</p>`; }
+    };
+  };
+
+  const ufg = document.getElementById("ufgo");
+  if (ufg) ufg.onclick = async () => {
+    const e = document.getElementById("ufe"), file = document.getElementById("uf").files[0], pw = document.getElementById("ufp").value;
+    e.textContent = "";
+    if (!file) return (e.textContent = "בחר את הקובץ update-key.txt.");
+    const hex = (await file.text()).trim().toLowerCase();
+    if (!/^[0-9a-f]{64}$/.test(hex)) return (e.textContent = "זה לא קובץ מפתח העדכונים.");
+    let ok = false;  // the same password as the signing key, so one password opens both
+    for (const b of [lsGet(KEY_STORE), cloudBlob()]) { if (!b) continue; try { (await openSeed(b, pw)).fill(0); ok = true; break; } catch (x) {} }
+    if (!ok) return (e.textContent = "זו לא הסיסמה של מפתח החתימה.");
+    ufg.disabled = true; ufg.textContent = "בודק ושומר…";
+    try {
+      const key = hexToBytes(hex);
+      // keep it only if it really opens the update that is published now
+      const m = await (await fetch(UPDATE_URL + "manifest.json?t=" + Date.now(), {cache: "no-store"})).json();
+      const head = new Uint8Array(await (await fetch(new URL(m.file, UPDATE_URL), {cache: "no-store", headers: {Range: "bytes=0-63"}})).arrayBuffer()).slice(0, 64);
+      const img = FL.xchacha20(key, head.subarray(8, 32), head.subarray(32, 48));  // ESP image header: magic 0xE9, chip id 9 = ESP32-S3
+      if (img[0] !== 0xE9 || img[12] !== 0x09 || img[13] !== 0x00) { ufg.disabled = false; ufg.textContent = "שמירה"; return (e.textContent = "המפתח הזה לא פותח את העדכונים שפורסמו. ודא שבחרת את update-key.txt הנכון."); }
+      await saveUpdateKey(key, pw); updateKey = key; viewKey(v);
+    } catch (x) { ufg.disabled = false; ufg.textContent = "שמירה"; e.textContent = "השמירה נכשלה. בדוק את החיבור לאינטרנט ונסה שוב."; }
+  };
+
+  const kd = document.getElementById("kdel");
+  if (kd) kd.onclick = () => {
+    document.getElementById("kdelbox").innerHTML = `<div class="confirm stack"><p>להסיר את המפתח מהמכשיר הזה? ${cloud ? "הוא נשאר בענן, ואפשר לפתוח אותו שוב עם הסיסמה." : "אפשר להכניס אותו שוב מהקובץ."}</p>
+      <div class="row"><button class="btn" type="button" id="kyes">כן, להסיר</button><button class="btn ghost" type="button" id="kno">ביטול</button></div></div>`;
+    document.getElementById("kno").onclick = () => viewKey(v);
+    document.getElementById("kyes").onclick = () => { try { localStorage.removeItem(KEY_STORE); } catch (e) {} lock(); go({v: "key"}); };
+  };
+
+  const kg = document.getElementById("kgo");
+  if (kg) kg.onclick = async () => {
+    const e = document.getElementById("ke"), file = document.getElementById("kf").files[0], blob = document.getElementById("kb").value.trim();
+    e.textContent = "";
+    const pw = document.getElementById("kp").value;
+    try {
+      let seed;
+      if (file) {
+        if (!newPw("kp", "kp2", e)) return;
+        const hex = (await file.text()).trim().toLowerCase();
+        if (!/^[0-9a-f]{64}$/.test(hex)) return (e.textContent = "זה לא קובץ מפתח החתימה.");
+        seed = hexToBytes(hex);
+      } else if (blob) {  // the sealed key moved by hand: its own password, whatever its length
+        try { seed = await openSeed(blob, pw); } catch (x) { return (e.textContent = "הסיסמה לא מתאימה למפתח המוצפן, או שהוא לא הועתק במלואו."); }
+      } else return (e.textContent = "בחר את קובץ המפתח, או הדבק את המפתח המוצפן.");
+      const sk = keyFromSeed(seed);
+      const sealed = await sealSeed(seed, pw); seed.fill(0);
+      if (!lsSet(KEY_STORE, sealed)) e.textContent = "הדפדפן לא מאפשר לשמור כאן; המפתח פתוח רק עד סגירת הדף.";
+      if (cloud && db && pw.length >= MIN_PW) { try { await saveCloud(sealed); meta = {...meta, key: {blob: sealed, t: now()}}; } catch (x) {} }
+      unlocked(sk); go({v: "key"});
+    } catch (x) { e.textContent = x.message === "wrongkey" ? "המפתח הזה לא תואם למתאמים. ודא שבחרת את signing-key.txt הנכון." : "משהו נכשל. נסה שוב."; }
+  };
+}
+
+/* ---------- adapters and their 50x30 mm labels ---------- */
+// The Wi-Fi password of each adapter is made when it is prepared on the computer (prepare.ps1),
+// which keeps it in C:\Users\win11\DiagLicence\adapters.csv; importing that file brings it here.
+const PW_OK = /^[\x21-\x7e]{8,63}$/;
+function parseCsv(text) {
+  const rows = []; let row = [], f = "", q = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ",") { row.push(f); f = ""; }
+    else if (ch === "\n" || ch === "\r") { if (ch === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += ch;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+const ssidOf = id => "TRAILDOC-" + id.slice(-4);
+
+function drawLabel(id, ssid, pw, dpi) {
+  const k = dpi / 25.4, W = Math.round(50 * k), H = Math.round(30 * k), m = Math.round(1.5 * k), px = mm => Math.round(mm * k);
+  const HEB = 'Rubik, "Segoe UI", Arial, sans-serif', MONO = 'ui-monospace, Menlo, Consolas, "Courier New", monospace';
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#000";
+  const text = (s, x, y, mm, fam, align, rtl) => { g.font = `700 ${px(mm)}px ${fam}`; g.direction = rtl ? "rtl" : "ltr"; g.textAlign = align; g.fillText(s, x, y); };
+  let y = m + px(2.4);
+  text("TrailDoc", W - m, y, 2.8, HEB, "right", false);
+  text(idGroups(id), m, y, 2.5, MONO, "left", false);
+  // two QR codes; every square is a whole number of printer dots so they stay sharp
+  const half = (W - 2 * m) / 2, mid = i => i === 0 ? W - m - half / 2 : m + half / 2, top = y + px(1.3);
+  let bottom = top;
+  [`WIFI:T:WPA;S:${ssid};P:${pw.replace(/([\\;,:"])/g, "\\$1")};;`, "http://192.168.4.1"].forEach((s, i) => {
+    const q = qrcode(0, "M"); q.addData(s); q.make();
+    const n = q.getModuleCount(), cell = Math.max(2, Math.round(px(12.5) / n)), x0 = Math.round(mid(i) - n * cell / 2);
+    for (let r = 0; r < n; r++) for (let col = 0; col < n; col++) if (q.isDark(r, col)) g.fillRect(x0 + col * cell, top + r * cell, cell, cell);
+    bottom = Math.max(bottom, top + n * cell);
+  });
+  y = bottom + px(2.4);
+  ["1. חיבור לרשת", "2. פתיחת האפליקציה"].forEach((t, i) => text(t, mid(i), y, 2.0, HEB, "center", true));
+  y += px(0.9); g.fillRect(m, y, W - 2 * m, Math.max(1, px(0.25)));
+  [["רשת:", ssid], ["סיסמה:", pw]].forEach(([t, val]) => { y += px(3.2); text(t, W - m, y, 2.4, HEB, "right", true); text(val, m, y, 2.8, MONO, "left", false); });
+  // black and white only: grey edges come out speckled on a thermal printer
+  const im = g.getImageData(0, 0, W, H), d = im.data;
+  for (let i = 0; i < d.length; i += 4) { const val = (d[i] * 3 + d[i + 1] * 6 + d[i + 2]) / 10 < 160 ? 0 : 255; d[i] = d[i + 1] = d[i + 2] = val; d[i + 3] = 255; }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+
+function viewAdapters(v) {
+  const rows = adapters.slice().sort((a, b) => (b.prepared || "").localeCompare(a.prepared || "") || a.id.localeCompare(b.id));
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ כל הלקוחות</button></div>
+    <div class="card stack"><h2>מתאמים ומדבקות</h2>
+      <button class="btn primary wide" id="tofl2" type="button">צריבת מתאם</button>
+      <p class="note">מתאם שנצרב מכאן נוסף לרשימה לבד, עם הסיסמה שלו. מתאמים שהוכנו פעם במחשב (prepare.ps1) מייבאים מהקובץ adapters.csv.</p>
+      <label class="field"><span>ייבוא מהמחשב: adapters.csv</span><input id="csv" type="file" accept=".csv,text/csv,text/plain"><small>נמצא ב־C:\\Users\\win11\\DiagLicence</small></label>
+      <p class="err" id="e" role="alert">${esc(state.err || "")}</p><p class="okmsg">${esc(state.msg || "")}</p></div>
+    ${rows.length ? `<div class="card tight">${rows.map(a => { const o = ownerOf(a.id);
+        return `<a class="item" href="#" data-aid="${esc(a.id)}"><span class="who"><b class="mono">${esc(idGroups(a.id))}</b><span>${o ? "אצל " + esc(o.name || "לקוח") : "במלאי"}${a.prepared ? " · הוכן " + esc(String(a.prepared).slice(0, 10)) : ""}</span></span><span class="pill">מדבקה</span></a>`; }).join("")}</div>`
+      : `<div class="card empty"><b>עוד אין מתאמים כאן</b><span class="note">ייבא את adapters.csv, או פתח לקוח ולחץ "מדבקה".</span></div>`}`;
+  document.getElementById("back").onclick = () => go({v: "list", msg: "", err: ""});
+  document.getElementById("tofl2").onclick = () => go({v: "flash", fl: null});
+  v.querySelectorAll("[data-aid]").forEach(a => a.onclick = e => { e.preventDefault(); go({v: "label", aid: a.dataset.aid, from: "adapters", editpw: false, msg: "", err: ""}); });
+  document.getElementById("csv").onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    let added = 0, changed = 0;
+    try {
+      const rows = parseCsv(await file.text()), head = rows.shift()?.map(h => h.trim()) || [];
+      const ia = head.indexOf("adapter"), ip = head.indexOf("wifi_password"), iw = head.indexOf("wifi_name"), ipr = head.indexOf("prepared");
+      if (ia < 0 || ip < 0) return go({err: "זה לא הקובץ adapters.csv (חסרות העמודות adapter ו־wifi_password).", msg: ""});
+      for (const r of rows) {
+        const id = cleanId(r[ia]), pw = (r[ip] || "").trim();
+        if (id.length !== 12 || !PW_OK.test(pw)) continue;
+        const old = adapterRec(id), doc = {wifi_name: (r[iw] || "").trim() || ssidOf(id), wifi_password: pw, prepared: (r[ipr] || "").trim(), updated: now()};
+        if (old && old.wifi_password === doc.wifi_password && old.wifi_name === doc.wifi_name) continue;
+        await db.doc("adapters/" + id).set(doc);
+        old ? changed++ : added++;
+      }
+      go({err: "", msg: added + changed ? `נוספו ${added} מתאמים, עודכנו ${changed}.` : "אין שינויים: כל המתאמים מהקובץ כבר כאן."});
+    } catch (x) { go({err: "הייבוא נכשל" + (added + changed ? ` באמצע (נשמרו ${added + changed})` : "") + ". בדוק את החיבור ונסה שוב.", msg: ""}); }
+  };
+}
+
+function viewLabel(v) {
+  const id = state.aid, a = adapterRec(id), o = ownerOf(id), dpi = +(lsGet("traildoc-label-dpi") || 203) === 300 ? 300 : 203;
+  const editing = !a?.wifi_password || state.editpw, ssid = a?.wifi_name || ssidOf(id);
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ חזרה</button></div>
+    <div class="card stack"><h2>מדבקה למתאם <span class="mono">${esc(idGroups(id))}</span></h2>
+    ${editing ? `<p class="note">${a ? "" : "המתאם הזה עוד לא ברשימה. "}הקלד את סיסמת ה־Wi-Fi שלו. היא ב־adapters.csv במחשב, או על המדבקה הקודמת.</p>
+      <label class="field"><span>סיסמת ה־Wi-Fi</span><input id="pw" class="mono" value="${esc(a?.wifi_password || "")}" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" dir="ltr"></label>
+      <p class="err" id="e" role="alert"></p><button class="btn primary wide" id="savepw" type="button">שמירה</button>`
+    : `<img class="labelimg" id="img" alt="מדבקה 50 על 30 מילימטר">
+      <div class="seg" role="radiogroup" aria-label="רזולוציית המדפסת">${[203, 300].map(d => `<label><input type="radio" name="dpi" value="${d}" ${dpi === d ? "checked" : ""}><span><b>${d} dpi</b><i>${d === 203 ? "רוב הדגמים" : "אם כתוב 300 על המדפסת"}</i></span></label>`).join("")}</div>
+      ${downloads ? `<button class="btn primary wide" id="save" type="button">שמירת תמונה</button>` : ""}
+      <p class="err" id="e" role="alert"></p><p class="okmsg" id="ok"></p>
+      <div class="help"><b>הדפסה ב־NIIMBOT (מדבקה 50×30)</b><ol>
+        <li>${downloads ? '"שמירת תמונה". באייפון נפתח חלון שיתוף ← "שמירת תמונה".' : "לחיצה ארוכה על המדבקה ← שמירה בתמונות."}</li>
+        <li>באפליקציית NIIMBOT: מדבקה חדשה 50×30 ← הוספת תמונה ← בוחרים אותה.</li>
+        <li>מותחים את התמונה על כל המדבקה ומדפיסים. אחרי ההדפסה כדאי לסרוק את הקוד הראשון עם הטלפון.</li></ol></div>
+      <div class="facts"><div class="fact"><span>רשת</span><span class="mono">${esc(ssid)}</span></div>
+        <div class="fact"><span>סיסמה</span><span><span class="mono">${esc(a.wifi_password)}</span> <button class="btn" id="chpw" type="button">שינוי</button></span></div>
+        ${o ? `<div class="fact"><span>לקוח</span><span>${esc(o.name)}</span></div>` : ""}</div>`}
+    </div>
+    ${!o && db ? `<button class="btn wide" id="newcust" type="button">פתיחת לקוח למתאם הזה</button>` : ""}`;
+  document.getElementById("back").onclick = () => go(state.from === "cust" && o ? {v: "cust", id: o.id, editpw: false} : state.from === "list" || state.from === "flash" ? {v: "list", editpw: false} : {v: "adapters", editpw: false, msg: "", err: ""});
+  const nc = document.getElementById("newcust"); if (nc) nc.onclick = () => go({v: "edit", id: null, preAdapter: id, editpw: false});
+  if (editing) {
+    document.getElementById("savepw").onclick = async () => {
+      const pw = document.getElementById("pw").value.trim(), e = document.getElementById("e");
+      if (!PW_OK.test(pw)) return (e.textContent = "סיסמת Wi-Fi היא 8 עד 63 תווים, בלי רווחים.");
+      const doc = {wifi_name: ssid, wifi_password: pw, prepared: a?.prepared || "", updated: now()};
+      try { await db.doc("adapters/" + id).set(doc); adapters = [...adapters.filter(x => x.id !== id), {id, ...doc}]; go({editpw: false}); }
+      catch (x) { e.textContent = "השמירה נכשלה. בדוק את החיבור ונסה שוב."; }
+    };
+    return;
+  }
+  document.getElementById("chpw").onclick = () => go({editpw: true});
+  let canvas = null;
+  const show = d => { canvas = drawLabel(id, ssid, a.wifi_password, d); document.getElementById("img").src = canvas.toDataURL("image/png"); };
+  (document.fonts ? document.fonts.load('700 20px Rubik', "אב").catch(() => {}) : Promise.resolve()).then(() => { if (document.getElementById("img")) show(dpi); });
+  show(dpi);
+  v.querySelectorAll("input[name=dpi]").forEach(r => r.onchange = () => { lsSet("traildoc-label-dpi", r.value); show(+r.value); });
+  const sv = document.getElementById("save");
+  if (sv) sv.onclick = () => {
+    const d = +(v.querySelector("input[name=dpi]:checked")?.value || 203), ok = document.getElementById("ok"), e = document.getElementById("e");
+    ok.textContent = e.textContent = "";
+    canvas.toBlob(async blob => {
+      try { await downloads.save({filename: `traildoc-label-${id}-${d}dpi.png`, data: blob}); ok.textContent = "התמונה נשמרה."; }
+      catch (x) { if (x?.code !== "declined") e.textContent = x?.code === "host_unavailable" ? "האפליקציה הזו לא שומרת קבצים. לחיצה ארוכה על המדבקה ← שמירה בתמונות." : "השמירה לא הצליחה. נסה שוב, או לחיצה ארוכה על המדבקה."; }
+    }, "image/png");
+  };
+}
+
+/* ---------- backup: one file with everything in the list ---------- */
+function backupLine() { const t = meta.backup?.t; return t ? `גיבוי אחרון: ${fmtDate(t)}` : "עוד לא נשמר גיבוי של הרשימה."; }
+function backupDue() { const t = meta.backup?.t; return customers.length > 0 && (!t || now() - t > 30 * DAY); }
+function viewBackup(v) {
+  const r = state.restore;
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ כל הלקוחות</button></div>
+    <div class="card stack"><h2>גיבוי</h2>
+      <p class="note">קובץ אחד עם כל הלקוחות, התשלומים, הקודים שנשלחו והמתאמים. שמור אותו במחשב (למשל בתיקייה DiagLicence) או בדרייב. כדאי פעם בחודש.</p>
+      <p class="note" ${backupDue() ? 'style="color:var(--warn)"' : ""}>${esc(backupLine())} · ${customers.length} לקוחות, ${adapters.length} מתאמים.</p>
+      ${downloads ? `<button class="btn primary wide" id="dl" type="button">הורדת קובץ גיבוי</button>`
+        : `<button class="btn primary wide" id="cp" type="button">${ICON.copy}העתקת הגיבוי</button><p class="note">מהתצוגה הזו אי אפשר להוריד קובץ. אחרי ההעתקה, הדבק בקובץ טקסט ושמור אותו.</p>`}
+      <p class="err" role="alert">${esc(state.berr || "")}</p><p class="okmsg">${esc(state.bmsg || "")}</p></div>
+    <div class="card stack"><h2>שחזור מגיבוי</h2>
+      <p class="note">מחזיר לקוחות ומתאמים מקובץ גיבוי. מי שכבר ברשימה מקבל את הפרטים מהקובץ; אף אחד לא נמחק.</p>
+      <label class="field"><span>קובץ גיבוי (.json)</span><input id="rf" type="file" accept=".json,application/json,text/plain"></label>
+      ${r ? `<div class="confirm stack"><p>בקובץ מ־${esc(fmtDate(Math.floor(Date.parse(r.saved) / 1000) || now()))}: <b>${r.customers.length}</b> לקוחות ו־<b>${r.adapters.length}</b> מתאמים. לשחזר אותם לרשימה?</p>
+        <div class="row"><button class="btn primary" type="button" id="ryes">כן, לשחזר</button><button class="btn" type="button" id="rno">ביטול</button></div></div>` : ""}
+      <p class="err" role="alert">${esc(state.rerr || "")}</p><p class="okmsg">${esc(state.rmsg || "")}</p></div>`;
+  document.getElementById("back").onclick = () => go({v: "list", restore: null, bmsg: "", berr: "", rmsg: "", rerr: ""});
+  const data = () => JSON.stringify({format: "traildoc-admin-backup", version: 1, saved: new Date().toISOString(), customers, adapters}, null, 1);
+  const done = async () => { try { await db.doc("meta/backup").set({t: now()}); } catch (x) {} };
+  const dl = document.getElementById("dl");
+  if (dl) dl.onclick = async () => {
+    const d = new Date(), name = `traildoc-backup-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}.json`;
+    try { await downloads.save({filename: name, data: data()}); await done(); go({bmsg: `נשמר: ${name}`, berr: ""}); }
+    catch (x) { if (x?.code !== "declined") go({berr: "ההורדה לא הצליחה. נסה שוב, או פתח את הדף בדפדפן במחשב.", bmsg: ""}); }
+  };
+  const cp = document.getElementById("cp");
+  if (cp) cp.onclick = async () => {
+    try { await navigator.clipboard.writeText(data()); await done(); go({bmsg: "הגיבוי הועתק. הדבק אותו בקובץ ושמור.", berr: ""}); }
+    catch (x) { go({berr: "ההעתקה נחסמה בתצוגה הזו.", bmsg: ""}); }
+  };
+  document.getElementById("rf").onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    try {
+      const j = JSON.parse(await file.text());
+      if (j?.format !== "traildoc-admin-backup" || !Array.isArray(j.customers)) throw new Error("format");
+      const cs = j.customers.filter(c => c && /^[A-Za-z0-9_-]{1,64}$/.test(String(c.id))), as = (j.adapters || []).filter(a => a && /^[0-9A-F]{12}$/.test(String(a.id)));
+      go({restore: {saved: j.saved, customers: cs, adapters: as}, rerr: "", rmsg: ""});
+    } catch (x) { go({restore: null, rerr: "זה לא קובץ גיבוי של הדף הזה.", rmsg: ""}); }
+  };
+  const rno = document.getElementById("rno"); if (rno) rno.onclick = () => go({restore: null});
+  const ryes = document.getElementById("ryes");
+  if (ryes) ryes.onclick = async () => {
+    ryes.disabled = true; ryes.textContent = "משחזר…";
+    let n = 0;
+    try {
+      for (const {id, ...d} of r.customers) { await db.doc("customers/" + id).set(d); n++; }
+      for (const {id, ...d} of r.adapters) { await db.doc("adapters/" + id).set(d); n++; }
+      go({restore: null, rerr: "", rmsg: `שוחזרו ${r.customers.length} לקוחות ו־${r.adapters.length} מתאמים.`});
+    } catch (x) { go({restore: null, rmsg: "", rerr: `השחזור נעצר אחרי ${n} רשומות. בדוק את החיבור ונסה שוב.`}); }
+  };
+}
+
+/* ---------- files: a plain download (on iPhone, Safari offers to save or share it) ---------- */
+downloads = {save: async ({filename, data}) => {
+  const blob = data instanceof Blob ? data : new Blob([data], {type: "application/json"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  return {status: "saved"};
+}};
+
+/* ---------- preparing an adapter over USB (computer, Chrome or Edge) ---------- */
+// What adapter\prepare.ps1 does on the computer, done here instead:
+//   a new adapter:   erase it, write the newest published firmware, give it its own Wi-Fi password,
+//                    check it starts, and add it to the adapter list (then: label, customer)
+//   a known adapter: write the newest firmware only; its password, subscription and trip log stay
+// The firmware comes from the updates site (sealed): opened with the update key and checked against
+// our signature before anything is written. The start-up files (fw/*.bin) are the standard ones the
+// firmware build makes; they hold nothing secret. Espressif's own esptool-js does the writing.
+const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
+const BOOT_FILES = [[0x0, "fw/bootloader.bin"], [0x8000, "fw/partition-table.bin"], [0xf000, "fw/ota_data_initial.bin"]];
+const APP_AT = 0x20000;
+const FL_STEPS = ["חיבור למתאם", "הורדת הקושחה ובדיקת החתימה", "מחיקה וצריבה", "הפעלה ובדיקה", "נוסף לרשימה"];
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
+
+function viewFlash(v) {
+  const f = state.fl;
+  const steps = f ? `<ol class="steps">${FL_STEPS.map((t, i) => `<li class="${i < f.step ? "ok" : i === f.step ? (f.err ? "bad" : "now") : ""}">${t}${i < f.step ? " ✓" : ""}</li>`).join("")}</ol>` : "";
+  const canSerial = "serial" in navigator;
+  v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ כל הלקוחות</button></div>
+    <div class="card stack"><h2>צריבת מתאם</h2>
+    ${!canSerial ? `<div class="banner warn">${ICON.lock}<div class="t"><p><b>צריבה עובדת רק במחשב, בדפדפן Chrome או Edge.</b><br><span class="small">בטלפון ובאייפון הדפדפן לא יכול לדבר עם USB.</span></p></div></div>`
+    : !meta.ukey ? `<div class="banner">${ICON.key}<div class="t"><p><b>צריך פעם אחת את מפתח העדכונים</b><br><span class="small muted">הקובץ update-key.txt מהמחשב, במסך המפתח.</span></p><div><button class="btn primary" id="tokey" type="button">למסך המפתח</button></div></div></div>`
+    : !f ? `<p class="note">מתאם חדש נמחק, מקבל את הקושחה העדכנית וסיסמת Wi-Fi משלו, ונוסף לרשימת המתאמים. מתאם שכבר ברשימה מקבל רק את הקושחה העדכנית, והסיסמה, המנוי ויומן הנסיעות שלו נשארים.</p>
+      <ol class="steps"><li>מחברים את המתאם למחשב בכבל USB-C שמעביר נתונים (לא כבל טעינה בלבד).</li><li>לוחצים "חיבור למתאם", ובחלון שנפתח בוחרים את המכשיר (בדרך כלל "USB JTAG/serial debug unit") ← "התחבר".</li><li>מחכים כדקה. לא לנתק באמצע.</li></ol>
+      ${updateKey ? "" : `<label class="field"><span>סיסמת המפתח</span><input id="pw" type="password" autocomplete="current-password"></label>`}
+      <p class="err" id="e" role="alert"></p>
+      <button class="btn primary wide" id="start" type="button">חיבור למתאם</button>`
+    : `${f.id ? `<p>מתאם <b class="mono">${esc(idGroups(f.id))}</b>${f.mode === "update" ? " · כבר ברשימה: עדכון קושחה בלבד" : f.mode === "new" ? " · מתאם חדש" : ""}${f.version ? ` · קושחה ${esc(f.version)}` : ""}</p>` : ""}
+      ${steps}
+      <div class="bar"><i id="pct" style="width:${f.pct || 0}%"></i></div>
+      <p class="note" id="fmsg">${esc(f.msg || "")}</p>
+      <p class="err" role="alert">${esc(f.err || "")}</p>
+      ${f.done ? `<div class="row"><button class="btn primary" id="lbl" type="button">מדבקה</button>${ownerOf(f.id) ? "" : `<button class="btn" id="nc" type="button">פתיחת לקוח למתאם הזה</button>`}<button class="btn ghost" id="again" type="button">מתאם נוסף</button></div>`
+        : f.err ? `<button class="btn wide" id="again" type="button">לנסות שוב</button>` : ""}`}
+    </div>`;
+  const busy = f && !f.done && !f.err;
+  document.getElementById("back").onclick = () => { if (!busy) go({v: "list", fl: null}); };
+  const tk = document.getElementById("tokey"); if (tk) tk.onclick = () => go({v: "key"});
+  const ag = document.getElementById("again"); if (ag) ag.onclick = () => go({fl: null});
+  const lb = document.getElementById("lbl"); if (lb) lb.onclick = () => go({v: "label", aid: f.id, from: "flash", editpw: false, msg: "", err: ""});
+  const nc = document.getElementById("nc"); if (nc) nc.onclick = () => go({v: "edit", id: null, preAdapter: f.id});
+  const st = document.getElementById("start");
+  if (st) st.onclick = async () => {
+    const e = document.getElementById("e");
+    // the port must be asked for straight away, while the click still counts as the user's
+    let port;
+    try { port = await navigator.serial.requestPort({filters: [{usbVendorId: 0x303A}]}); }
+    catch (x) { return (e.textContent = "לא נבחר מתאם. ודא שהוא מחובר בכבל נתונים ונסה שוב."); }
+    if (!updateKey) {
+      const pw = document.getElementById("pw").value;
+      try { await unlockWith(pw); } catch (x) { return (e.textContent = "הסיסמה לא נכונה."); }
+      if (!updateKey) return (e.textContent = "מפתח העדכונים לא נפתח בסיסמה הזו. הכנס אותו שוב במסך המפתח.");
+    }
+    flashRun(port, v);
+  };
+}
+
+async function flashRun(port, v) {
+  const f = state.fl = {step: 0, pct: 0, msg: "מתחבר…"};
+  const show = () => { if (state.v === "flash" && state.fl === f) viewFlash(v); };
+  const say = (msg, pct) => { f.msg = msg; if (pct != null) f.pct = pct; const m = document.getElementById("fmsg"), p = document.getElementById("pct"); if (m) m.textContent = msg; if (p) p.style.width = f.pct + "%"; };
+  const next = () => { f.step++; f.pct = 0; show(); };
+  let transport = null;
+  show();
+  try {
+    const E = await import(ESPTOOL);
+    // 1. connect, read the adapter number
+    transport = new E.Transport(port, false);
+    const loader = new E.ESPLoader({transport, baudrate: 921600, romBaudrate: 115200, terminal: {clean() {}, writeLine() {}, write() {}}});
+    const chip = await loader.main();
+    if (!/ESP32-S3/i.test(chip)) throw new Error(`זה לא מתאם TrailDoc (${chip}).`);
+    f.id = cleanId(await loader.chip.readMac(loader));
+    if (f.id.length !== 12) throw new Error("לא הצלחתי לקרוא את מספר המתאם.");
+    const old = adapterRec(f.id);
+    f.mode = old?.wifi_password ? "update" : "new";
+    next();
+    // 2. the newest published firmware, opened and checked
+    say("מוריד…");
+    const m = await (await fetch(UPDATE_URL + "manifest.json?t=" + Date.now(), {cache: "no-store"})).json();
+    const sealed = new Uint8Array(await (await fetch(new URL(m.file, UPDATE_URL), {cache: "no-store"})).arrayBuffer());
+    if (sealed.length !== m.size) throw new Error("ההורדה לא הושלמה. בדוק את החיבור לאינטרנט.");
+    const app = FL.unseal(sealed, updateKey);
+    if (!nacl.sign.detached.verify(await FL.fwMessage(app), FL.b64urlDecode(m.sig), hexToBytes(PUBLIC_KEY_HEX))) throw new Error("החתימה של הקושחה לא תקינה. לא צורב.");
+    const boot = await Promise.all(BOOT_FILES.map(async ([at, path]) => {
+      const r = await fetch(path, {cache: "no-store"}); if (!r.ok) throw new Error("חסר הקובץ " + path);
+      return {address: at, data: new Uint8Array(await r.arrayBuffer())};
+    }));
+    f.version = m.version;
+    next();
+    // 3. write. A new adapter gets its password saved in the list first, so it is never lost.
+    const files = [...boot, {address: APP_AT, data: app}];
+    if (f.mode === "new") {
+      f.password = FL.newPassword();
+      await db.doc("adapters/" + f.id).set({wifi_name: ssidOf(f.id), wifi_password: f.password, prepared: "", firmware: m.version, note: "בצריבה", updated: now()});
+      files.push({address: FL.NVS_OFFSET, data: FL.nvsImage(f.password)});
+      say("מוחק את המתאם…");
+      await loader.eraseFlash();
+    }
+    files.sort((a, b) => a.address - b.address);
+    const total = files.reduce((n, x) => n + x.data.length, 0), before = files.map((x, i) => files.slice(0, i).reduce((n, y) => n + y.data.length, 0));
+    say("צורב…", 0);
+    await loader.writeFlash({fileArray: files, flashMode: "dio", flashFreq: "80m", flashSize: "16MB", eraseAll: false, compress: true,
+      reportProgress: (i, written) => say("צורב…", Math.min(100, Math.round((before[i] + written) / total * 100)))});
+    await loader.after("hard_reset");
+    try { await transport.disconnect(); } catch (x) {}
+    transport = null;
+    next();
+    // 4. let it start and listen to it: it reports its own network when the password is in place
+    say("מחכה שהמתאם יעלה…");
+    const seen = await watchBoot(ssidOf(f.id), 20000);
+    f.bootNote = seen === true ? "" : seen === "unprepared" ? "המתאם עלה בלי סיסמה משלו." : "לא הצלחתי לקרוא את ההפעלה. בדוק שהרשת " + ssidOf(f.id) + " מופיעה בטלפון.";
+    next();
+    // 5. the list
+    const rec = {...(adapterRec(f.id) || {}), wifi_name: ssidOf(f.id), firmware: m.version, updated: now()};
+    delete rec.id; delete rec.note;
+    if (f.mode === "new") { rec.wifi_password = f.password; rec.prepared = stamp(); }
+    else rec.flashed = stamp();
+    await db.doc("adapters/" + f.id).set(rec);
+    f.done = true; f.pct = 100;
+    f.msg = (f.mode === "new" ? `מוכן. הרשת ${ssidOf(f.id)} עם סיסמה משלו. הדבר הבא: מדבקה, ואז לקוח.` : `עודכן לקושחה ${m.version}. הסיסמה והמנוי של המתאם נשארו.`) + (f.bootNote ? " " + f.bootNote : "");
+    show();
+  } catch (x) {
+    try { if (transport) await transport.disconnect(); } catch (y) {}
+    f.err = (x?.message && /[֐-׿]/.test(x.message)) ? x.message
+      : "הצריבה נעצרה: " + (x?.message || x) + ". נתק וחבר את הכבל ונסה שוב. אם זה חוזר: להחזיק את הכפתור BOOT במתאם בזמן החיבור.";
+    show();
+  }
+}
+
+// Reads the adapter's start-up messages over the same USB port (it reconnects after the restart).
+async function watchBoot(ssid, ms) {
+  const end = Date.now() + ms;
+  let text = "";
+  while (Date.now() < end) {
+    const port = (await navigator.serial.getPorts()).find(p => p.getInfo().usbVendorId === 0x303A);
+    if (!port) { await new Promise(r => setTimeout(r, 500)); continue; }
+    try {
+      await port.open({baudRate: 115200});
+      const reader = port.readable.getReader(), dec = new TextDecoder();
+      const stop = setTimeout(() => reader.cancel().catch(() => {}), Math.max(0, end - Date.now()));
+      try {
+        while (true) {
+          const {value, done} = await reader.read();
+          if (done) break;
+          text += dec.decode(value, {stream: true});
+          if (text.includes("not prepared")) return "unprepared";
+          if (text.includes(`network "${ssid}" up`) && text.includes("web server up")) return true;
+        }
+      } finally { clearTimeout(stop); reader.releaseLock(); await port.close().catch(() => {}); }
+    } catch (x) { await new Promise(r => setTimeout(r, 500)); }
+  }
+  return text.includes(`network "${ssid}" up`);
+}
+
+/* ---------- start ---------- */
+document.documentElement.lang = "he";
+renderLock(); render();
+function signInView(msg, start) {
+  const v = document.getElementById("view");
+  v.innerHTML = `<div class="card stack"><h2>כניסה</h2><p class="note">הדף פתוח רק לחשבון Google של בעל העסק.</p>
+    <p class="err" role="alert">${esc(msg || "")}</p><button class="btn primary wide" id="gin" type="button">כניסה עם Google</button></div>`;
+  if (start) signInView.start = start;
+  document.getElementById("gin").onclick = () => signInView.start?.();
+}
+(async () => {
+  let s;
+  try { s = await connect({signIn: signInView}); }
+  catch (e) { loaded = true; loadNote = "החיבור למאגר לא הצליח. בדוק את החיבור לאינטרנט ורענן."; render(); return; }
+  db = s.db; who = s.user; signOut = s.signOut;
+  const timer = setTimeout(() => { if (!loaded) { loadNote = "הרשימה עוד לא נטענה. בדוק את החיבור לאינטרנט."; render(); } }, 10000);
+  render();
+  // redraw on new data, but never under a form that is being filled in
+  const refresh = () => { if (state.v === "list" || (["cust", "adapters", "label", "backup", "key"].includes(state.v) && !document.activeElement?.matches?.("input, select"))) render(); };
+  db.collection("customers").onSnapshot(snap => {
+    customers = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    loaded = true;
+    if (!snap.metadata.fromCache) { loadNote = ""; clearTimeout(timer); }
+    refresh();
+  }, err => { clearTimeout(timer); loaded = true; loadNote = "הרשימה לא נטענה (" + err.code + "). רענן את הדף."; render(); });
+  db.collection("adapters").onSnapshot(snap => { adapters = snap.docs.map(d => ({id: d.id, ...d.data()})); refresh(); }, () => {});
+  db.collection("meta").onSnapshot(snap => { meta = Object.fromEntries(snap.docs.map(d => [d.id, d.data()])); renderLock(); refresh(); }, () => {});
+})();
+</script>
+</body>
+</html>
