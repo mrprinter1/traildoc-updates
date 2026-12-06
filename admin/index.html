@@ -370,7 +370,7 @@ function stockCard() {
   const stock = adapters.filter(a => !ownerOf(a.id)).sort((a, b) => (b.prepared || "").localeCompare(a.prepared || "") || a.id.localeCompare(b.id));
   if (!db || !stock.length) return "";
   return `<div class="card tight"><h3 style="margin:4px 4px 6px">מתאמים בלי לקוח (${stock.length})</h3>${stock.map(a =>
-    `<a class="item" href="#" data-aid="${esc(a.id)}"><span class="who"><b class="mono">${esc(idGroups(a.id))}</b><span>במלאי${a.prepared ? " · הוכן " + esc(String(a.prepared).slice(0, 10)) : ""}</span></span><span class="pill">פתיחה</span></a>`).join("")}</div>`;
+    `<a class="item" href="#" data-aid="${esc(a.id)}"><span class="who"><b class="mono">${esc(idGroups(a.id))}</b><span>במלאי${a.prepared ? " · הוכן " + esc(String(a.prepared).slice(0, 10)) : ""}${a.locked ? " · נעול" : ""}</span></span><span class="pill">פתיחה</span></a>`).join("")}</div>`;
 }
 
 function viewEdit(v) {
@@ -708,7 +708,7 @@ function viewAdapters(v) {
       <label class="field"><span>ייבוא מהמחשב: adapters.csv</span><input id="csv" type="file" accept=".csv,text/csv,text/plain"><small>נמצא ב־C:\\Users\\win11\\DiagLicence</small></label>
       <p class="err" id="e" role="alert">${esc(state.err || "")}</p><p class="okmsg">${esc(state.msg || "")}</p></div>
     ${rows.length ? `<div class="card tight">${rows.map(a => { const o = ownerOf(a.id);
-        return `<a class="item" href="#" data-aid="${esc(a.id)}"><span class="who"><b class="mono">${esc(idGroups(a.id))}</b><span>${o ? "אצל " + esc(o.name || "לקוח") : "במלאי"}${a.prepared ? " · הוכן " + esc(String(a.prepared).slice(0, 10)) : ""}</span></span><span class="pill">מדבקה</span></a>`; }).join("")}</div>`
+        return `<a class="item" href="#" data-aid="${esc(a.id)}"><span class="who"><b class="mono">${esc(idGroups(a.id))}</b><span>${o ? "אצל " + esc(o.name || "לקוח") : "במלאי"}${a.prepared ? " · הוכן " + esc(String(a.prepared).slice(0, 10)) : ""}${a.locked ? " · נעול" : ""}</span></span><span class="pill">מדבקה</span></a>`; }).join("")}</div>`
       : `<div class="card empty"><b>עוד אין מתאמים כאן</b><span class="note">ייבא את adapters.csv, או פתח לקוח ולחץ "מדבקה".</span></div>`}`;
   document.getElementById("back").onclick = () => go({v: "list", msg: "", err: ""});
   document.getElementById("tofl2").onclick = () => go({v: "flash", fl: null});
@@ -850,18 +850,29 @@ downloads = {save: async ({filename, data}) => {
 //   a new adapter:   erase it, write the newest published firmware, give it its own Wi-Fi password,
 //                    check it starts, and add it to the adapter list (then: label, customer)
 //   a known adapter: write the newest firmware only; its password, subscription and trip log stay
+//   locking:         as a new adapter, but with the locked firmware (adapter/firmware/sdkconfig.defaults.locked).
+//                    On its first start the chip burns eFuses: secure boot (runs only our signed firmware),
+//                    flash encryption with a key made inside the chip, and secure download mode (no reading
+//                    over USB). For good: afterwards it is updated only over Wi-Fi (updates/locked/), never by
+//                    cable again. A listed adapter keeps its Wi-Fi password; its subscription and trip log go.
 // The firmware comes from the updates site (sealed): opened with the update key and checked against
 // our signature before anything is written. The start-up files (fw/*.bin) are the standard ones the
 // firmware build makes; they hold nothing secret. Espressif's own esptool-js does the writing.
 const ESPTOOL = "https://cdn.jsdelivr.net/npm/esptool-js@0.7.1/bundle.js";
-const BOOT_FILES = [[0x0, "fw/bootloader.bin"], [0x8000, "fw/partition-table.bin"], [0xf000, "fw/ota_data_initial.bin"]];
+// The two kinds of firmware: where each one's updates are, its start-up files, and where its settings area
+// (Wi-Fi password) starts. The locked start-up area is bigger, so its partition table and settings sit higher.
+const VARIANTS = {
+  open:   {dir: UPDATE_URL, boot: [[0x0, "fw/bootloader.bin"], [0x8000, "fw/partition-table.bin"], [0xf000, "fw/ota_data_initial.bin"]], nvs: 0x9000},
+  locked: {dir: UPDATE_URL + "locked/", boot: [[0x0, "boot/bootloader.bin"], [0x10000, "boot/partition-table.bin"], [0x17000, "boot/ota_data_initial.bin"]], nvs: 0x11000},
+};
 const APP_AT = 0x20000;
 const FL_STEPS = ["חיבור למתאם", "הורדת הקושחה ובדיקת החתימה", "מחיקה וצריבה", "הפעלה ובדיקה", "נוסף לרשימה"];
+const FL_STEPS_LOCK = ["חיבור למתאם", "הורדת הקושחה הנעולה ובדיקת החתימה", "מחיקה וצריבה", "הפעלה ראשונה ונעילה (עד 2 דקות)", "נוסף לרשימה"];
 const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`; };
 
 function viewFlash(v) {
   const f = state.fl;
-  const steps = f ? `<ol class="steps">${FL_STEPS.map((t, i) => `<li class="${i < f.step ? "ok" : i === f.step ? (f.err ? "bad" : "now") : ""}">${t}${i < f.step ? " ✓" : ""}</li>`).join("")}</ol>` : "";
+  const steps = f ? `<ol class="steps">${(f.lock ? FL_STEPS_LOCK : FL_STEPS).map((t, i) => `<li class="${i < f.step ? "ok" : i === f.step ? (f.err ? "bad" : "now") : ""}">${t}${i < f.step ? " ✓" : ""}</li>`).join("")}</ol>` : "";
   const canSerial = "serial" in navigator;
   v.innerHTML = `<div><button class="btn ghost back" id="back" type="button">→ כל הלקוחות</button></div>
     <div class="card stack"><h2>צריבת מתאם</h2>
@@ -869,10 +880,12 @@ function viewFlash(v) {
     : !meta.ukey ? `<div class="banner">${ICON.key}<div class="t"><p><b>צריך פעם אחת את מפתח העדכונים</b><br><span class="small muted">הקובץ update-key.txt מהמחשב, במסך המפתח.</span></p><div><button class="btn primary" id="tokey" type="button">למסך המפתח</button></div></div></div>`
     : !f ? `<p class="note">מתאם חדש נמחק, מקבל את הקושחה העדכנית וסיסמת Wi-Fi משלו, ונוסף לרשימת המתאמים. מתאם שכבר ברשימה מקבל רק את הקושחה העדכנית, והסיסמה, המנוי ויומן הנסיעות שלו נשארים.</p>
       <ol class="steps"><li>מחברים את המתאם למחשב בכבל USB-C שמעביר נתונים (לא כבל טעינה בלבד).</li><li>לוחצים "חיבור למתאם", ובחלון שנפתח בוחרים את המכשיר (בדרך כלל "USB JTAG/serial debug unit") ← "התחבר".</li><li>מחכים כדקה. לא לנתק באמצע.</li></ol>
+      <label class="check"><input type="checkbox" id="lk"><span><b>לנעול את המתאם (למתאם שנמכר ללקוח)</b><small>אי אפשר יהיה להעתיק ממנו את הקוד. לא הפיך: אחרי זה הוא מתעדכן רק דרך הטלפון, ואי אפשר לצרוב אותו שוב בכבל. אם הוא כבר ברשימה, הסיסמה שלו נשארת, אבל המנוי ויומן הנסיעות נמחקים.</small></span></label>
+      <label class="check" id="lk2w" hidden><input type="checkbox" id="lk2"><span><b>הבנתי: הנעילה היא לתמיד ואי אפשר לבטל אותה</b></span></label>
       ${updateKey ? "" : `<label class="field"><span>סיסמת המפתח</span><input id="pw" type="password" autocomplete="current-password"></label>`}
       <p class="err" id="e" role="alert"></p>
       <button class="btn primary wide" id="start" type="button">חיבור למתאם</button>`
-    : `${f.id ? `<p>מתאם <b class="mono">${esc(idGroups(f.id))}</b>${f.mode === "update" ? " · כבר ברשימה: עדכון קושחה בלבד" : f.mode === "new" ? " · מתאם חדש" : ""}${f.version ? ` · קושחה ${esc(f.version)}` : ""}</p>` : ""}
+    : `${f.id ? `<p>מתאם <b class="mono">${esc(idGroups(f.id))}</b>${f.mode === "update" ? " · כבר ברשימה: עדכון קושחה בלבד" : f.mode === "new" ? " · מתאם חדש" : f.mode === "lock" ? " · נעילה" : ""}${f.version ? ` · קושחה ${esc(f.version)}` : ""}</p>` : ""}
       ${steps}
       <div class="bar"><i id="pct" style="width:${f.pct || 0}%"></i></div>
       <p class="note" id="fmsg">${esc(f.msg || "")}</p>
@@ -886,9 +899,11 @@ function viewFlash(v) {
   const ag = document.getElementById("again"); if (ag) ag.onclick = () => go({fl: null});
   const lb = document.getElementById("lbl"); if (lb) lb.onclick = () => go({v: "label", aid: f.id, from: "flash", editpw: false, msg: "", err: ""});
   const nc = document.getElementById("nc"); if (nc) nc.onclick = () => go({v: "edit", id: null, preAdapter: f.id});
-  const st = document.getElementById("start");
+  const lk = document.getElementById("lk"), lk2w = document.getElementById("lk2w"), st = document.getElementById("start");
+  if (lk) lk.onchange = () => { lk2w.hidden = !lk.checked; if (!lk.checked) document.getElementById("lk2").checked = false; st.textContent = lk.checked ? "חיבור למתאם ונעילה" : "חיבור למתאם"; };
   if (st) st.onclick = async () => {
-    const e = document.getElementById("e");
+    const e = document.getElementById("e"), lock = !!lk?.checked;
+    if (lock && !document.getElementById("lk2").checked) return (e.textContent = "כדי לנעול, סמן שהבנת שזה לתמיד.");
     // the port must be asked for straight away, while the click still counts as the user's
     let port;
     try { port = await navigator.serial.requestPort({filters: [{usbVendorId: 0x303A}]}); }
@@ -898,12 +913,13 @@ function viewFlash(v) {
       try { await unlockWith(pw); } catch (x) { return (e.textContent = "הסיסמה לא נכונה."); }
       if (!updateKey) return (e.textContent = "מפתח העדכונים לא נפתח בסיסמה הזו. הכנס אותו שוב במסך המפתח.");
     }
-    flashRun(port, v);
+    flashRun(port, v, lock);
   };
 }
 
-async function flashRun(port, v) {
-  const f = state.fl = {step: 0, pct: 0, msg: "מתחבר…"};
+async function flashRun(port, v, lock = false) {
+  const f = state.fl = {step: 0, pct: 0, msg: "מתחבר…", lock};
+  const kind = lock ? VARIANTS.locked : VARIANTS.open;
   const show = () => { if (state.v === "flash" && state.fl === f) viewFlash(v); };
   const say = (msg, pct) => { f.msg = msg; if (pct != null) f.pct = pct; const m = document.getElementById("fmsg"), p = document.getElementById("pct"); if (m) m.textContent = msg; if (p) p.style.width = f.pct + "%"; };
   const next = () => { f.step++; f.pct = 0; show(); };
@@ -914,57 +930,67 @@ async function flashRun(port, v) {
     // 1. connect, read the adapter number
     transport = new E.Transport(port, false);
     const loader = new E.ESPLoader({transport, baudrate: 921600, romBaudrate: 115200, terminal: {clean() {}, writeLine() {}, write() {}}});
-    const chip = await loader.main();
+    let chip;
+    try { chip = await loader.main(); }
+    catch (x) { throw new Error("לא הצלחתי להתחבר למתאם. נתק וחבר את הכבל ונסה שוב; אם זה חוזר, להחזיק את הכפתור BOOT במתאם בזמן החיבור. מתאם שכבר נעול לא נצרב בכבל: הוא מתעדכן רק דרך הטלפון."); }
     if (!/ESP32-S3/i.test(chip)) throw new Error(`זה לא מתאם TrailDoc (${chip}).`);
     f.id = cleanId(await loader.chip.readMac(loader));
     if (f.id.length !== 12) throw new Error("לא הצלחתי לקרוא את מספר המתאם.");
     const old = adapterRec(f.id);
-    f.mode = old?.wifi_password ? "update" : "new";
+    if (old?.locked) throw new Error("המתאם הזה נעול. מעדכנים אותו רק דרך הטלפון, לא בכבל.");
+    f.mode = lock ? "lock" : old?.wifi_password ? "update" : "new";
     next();
     // 2. the newest published firmware, opened and checked
     say("מוריד…");
-    const m = await (await fetch(UPDATE_URL + "manifest.json?t=" + Date.now(), {cache: "no-store"})).json();
-    const sealed = new Uint8Array(await (await fetch(new URL(m.file, UPDATE_URL), {cache: "no-store"})).arrayBuffer());
+    const mr = await fetch(kind.dir + "manifest.json?t=" + Date.now(), {cache: "no-store"});
+    if (!mr.ok) throw new Error(lock ? "הקושחה הנעולה עוד לא פורסמה באתר העדכונים." : "לא הצלחתי להוריד את הקושחה. בדוק את החיבור לאינטרנט.");
+    const m = await mr.json();
+    const sealed = new Uint8Array(await (await fetch(new URL(m.file, kind.dir), {cache: "no-store"})).arrayBuffer());
     if (sealed.length !== m.size) throw new Error("ההורדה לא הושלמה. בדוק את החיבור לאינטרנט.");
     const app = FL.unseal(sealed, updateKey);
     if (!nacl.sign.detached.verify(await FL.fwMessage(app), FL.b64urlDecode(m.sig), hexToBytes(PUBLIC_KEY_HEX))) throw new Error("החתימה של הקושחה לא תקינה. לא צורב.");
-    const boot = await Promise.all(BOOT_FILES.map(async ([at, path]) => {
-      const r = await fetch(path, {cache: "no-store"}); if (!r.ok) throw new Error("חסר הקובץ " + path);
+    const boot = await Promise.all(kind.boot.map(async ([at, path]) => {
+      const r = await fetch(new URL(path, lock ? kind.dir : location.href), {cache: "no-store"}); if (!r.ok) throw new Error("חסר הקובץ " + path);
       return {address: at, data: new Uint8Array(await r.arrayBuffer())};
     }));
     f.version = m.version;
     next();
     // 3. write. A new adapter gets its password saved in the list first, so it is never lost.
     const files = [...boot, {address: APP_AT, data: app}];
-    if (f.mode === "new") {
-      f.password = FL.newPassword();
-      await db.doc("adapters/" + f.id).set({wifi_name: ssidOf(f.id), wifi_password: f.password, prepared: "", firmware: m.version, note: "בצריבה", updated: now()});
-      files.push({address: FL.NVS_OFFSET, data: FL.nvsImage(f.password)});
+    if (f.mode === "new" || f.mode === "lock") {
+      f.password = old?.wifi_password || FL.newPassword();
+      const pre = {...(old || {}), wifi_name: ssidOf(f.id), wifi_password: f.password, prepared: old?.prepared || "", firmware: m.version, note: lock ? "בנעילה" : "בצריבה", updated: now()};
+      delete pre.id;  // the database refuses an id field inside the record
+      await db.doc("adapters/" + f.id).set(pre);
+      files.push({address: kind.nvs, data: FL.nvsImage(f.password)});
       say("מוחק את המתאם…");
       await loader.eraseFlash();
     }
     files.sort((a, b) => a.address - b.address);
     const total = files.reduce((n, x) => n + x.data.length, 0), before = files.map((x, i) => files.slice(0, i).reduce((n, y) => n + y.data.length, 0));
     say("צורב…", 0);
-    await loader.writeFlash({fileArray: files, flashMode: "dio", flashFreq: "80m", flashSize: "16MB", eraseAll: false, compress: true,
+    // the locked start-up file is signed: written exactly as built ("keep"); the open one already says dio/80m/16MB
+    const fp = lock ? {flashMode: "keep", flashFreq: "keep", flashSize: "keep"} : {flashMode: "dio", flashFreq: "80m", flashSize: "16MB"};
+    await loader.writeFlash({fileArray: files, ...fp, eraseAll: false, compress: true,
       reportProgress: (i, written) => say("צורב…", Math.min(100, Math.round((before[i] + written) / total * 100)))});
     await loader.after("hard_reset");
     try { await transport.disconnect(); } catch (x) {}
     transport = null;
     next();
     // 4. let it start and listen to it: it reports its own network when the password is in place
-    say("מחכה שהמתאם יעלה…");
-    const seen = await watchBoot(ssidOf(f.id), 20000);
+    say(lock ? "המתאם מצפין את עצמו ונועל. לא לנתק! זה לוקח עד 2 דקות…" : "מחכה שהמתאם יעלה…");
+    const seen = await watchBoot(ssidOf(f.id), lock ? 150000 : 20000);
     f.bootNote = seen === true ? "" : seen === "unprepared" ? "המתאם עלה בלי סיסמה משלו." : "לא הצלחתי לקרוא את ההפעלה. בדוק שהרשת " + ssidOf(f.id) + " מופיעה בטלפון.";
     next();
     // 5. the list
     const rec = {...(adapterRec(f.id) || {}), wifi_name: ssidOf(f.id), firmware: m.version, updated: now()};
     delete rec.id; delete rec.note;
-    if (f.mode === "new") { rec.wifi_password = f.password; rec.prepared = stamp(); }
+    if (f.mode === "new" || f.mode === "lock") { rec.wifi_password = f.password; rec.prepared = rec.prepared || stamp(); }
     else rec.flashed = stamp();
+    if (f.mode === "lock") { rec.locked = true; rec.locked_at = stamp(); }
     await db.doc("adapters/" + f.id).set(rec);
     f.done = true; f.pct = 100;
-    f.msg = (f.mode === "new" ? `מוכן. הרשת ${ssidOf(f.id)} עם סיסמה משלו. הדבר הבא: מדבקה, ואז לקוח.` : `עודכן לקושחה ${m.version}. הסיסמה והמנוי של המתאם נשארו.`) + (f.bootNote ? " " + f.bootNote : "");
+    f.msg = (f.mode === "lock" ? `נעול ומוכן. הרשת ${ssidOf(f.id)} עם הסיסמה שלו. מעכשיו הוא מתעדכן רק דרך הטלפון.` : f.mode === "new" ? `מוכן. הרשת ${ssidOf(f.id)} עם סיסמה משלו. הדבר הבא: מדבקה, ואז לקוח.` : `עודכן לקושחה ${m.version}. הסיסמה והמנוי של המתאם נשארו.`) + (f.bootNote ? " " + f.bootNote : "");
     show();
   } catch (x) {
     try { if (transport) await transport.disconnect(); } catch (y) {}
