@@ -1,9 +1,9 @@
 {
- "version": "0.4.1",
- "file": "traildoc-0.4.1.tdu",
+ "version": "0.4.2",
+ "file": "traildoc-0.4.2.tdu",
  "size": 1445920,
- "sig": "J4Qs2krO9UcPimJZvCfc_bYdJivCFt9leb6E43ya96vuPZmdmqXEum9VchVwZXFS9o6Jz78CzJZ-eg3h41z4BQ",
- "date": "2026-12-06",
- "notes_he": "",
- "notes_en": "Locked adapters"
+ "sig": "lOz72eY5T07-Dtu9WjqfQdfAVbCN-fUAdpEjWA8nhapU90rj8uAc7gy1zp04wkTulqAteIDjHCuRdvAa0PNgBg",
+ "date": "2026-12-08",
+ "notes_he": "הסבר לקודים P30D3 ו-P30D4 והסבר טוב יותר לקודים פנימיים של היצרן",
+ "notes_en": "Explanation for codes P30D3 and P30D4 and a better text for manufacturer internal codes"
 }
