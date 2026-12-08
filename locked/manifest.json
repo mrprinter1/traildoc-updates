@@ -1,9 +1,9 @@
 {
- "version": "0.4.6",
- "file": "traildoc-0.4.6.tdu",
+ "version": "0.4.7",
+ "file": "traildoc-0.4.7.tdu",
  "size": 1445920,
- "sig": "wcO4XS8cOLi3_zMgajHRrD8QDMbUGl9r7Eds9rZGUBvuSGHAG5hega1djgJxOpbViLuieHbMvU_826LZAGbdCA",
+ "sig": "Zn2iZ4y92mw_3NPh7CGCDIZ1gxXWOmau55CAZ5GDXAaJXn5oF2YnOdQ_jHwDPv4cWKxrLLy83Q8PychYTPPyCg",
  "date": "2026-12-08",
- "notes_he": "פתיחת מחוונים גם ברכב שלא מוסר קוד דגם, למשל טרקסטר 2018",
- "notes_en": "Gauges also open on vehicles that report no model code, such as a 2018 Traxter"
+ "notes_he": "עיצוב חדש ופשוט: 4 לשוניות ראשיות למטה כמו באפליקציה, כל השאר תחת עוד, וכרטיס מצב ברור בסיכום",
+ "notes_en": "New simpler design: 4 main tabs at the bottom like an app, the rest under More, and a clear status card on the summary"
 }
