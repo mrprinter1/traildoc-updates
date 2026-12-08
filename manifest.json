@@ -1,9 +1,9 @@
 {
- "version": "0.4.5",
- "file": "traildoc-0.4.5.tdu",
- "size": 1399120,
- "sig": "p4BmP9_a1rTd_QI8h2DL9qbsZDmVRl_G1ci2SSN_G2Efl_IIybpOcgdHx8cWMd2etYV0aQATx2rL0Ad5ucbFCg",
+ "version": "0.4.6",
+ "file": "traildoc-0.4.6.tdu",
+ "size": 1399280,
+ "sig": "KJAi4tUdjemDLWH9t4gXf1YRgjwrTcQqjyBbJuK3Cbr6hLweZFs3eM6y30o7nvQmud4FtLcS78pUQdZfJ3tHDg",
  "date": "2026-12-08",
- "notes_he": "מאיפה להתחיל: עצות לפי כל הקודים יחד (רכב שלא מניע, מצבר, תקשורת), תקלות פעילות ראשונות, ובדיקת טעינה כשהמנוע פועל",
- "notes_en": "Where to start: advice from all the codes together (no start, battery, communication), active faults first, and a charging check with the engine running"
+ "notes_he": "פתיחת מחוונים גם ברכב שלא מוסר קוד דגם, למשל טרקסטר 2018",
+ "notes_en": "Gauges also open on vehicles that report no model code, such as a 2018 Traxter"
 }
