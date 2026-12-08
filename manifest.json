@@ -1,9 +1,9 @@
 {
- "version": "0.4.2",
- "file": "traildoc-0.4.2.tdu",
- "size": 1388560,
- "sig": "9t_G1Yz4Jo9Pwh-fRqIdFyfSuOmExBZthgvwOgB6dlUBZtxNQitdLBy1VdAVO0YO0NQAjbwKWVyvc1xDPz67Aw",
+ "version": "0.4.4",
+ "file": "traildoc-0.4.4.tdu",
+ "size": 1390528,
+ "sig": "6xKXF2dDatwS20U9SUPAMIFso1VEp_KsbhM7RANdsJvl4TpsgQVFiWtDslafPWS4Vc385nO1zpa5ucnODhm8BQ",
  "date": "2026-12-08",
- "notes_he": "הסבר לקודים P30D3 ו-P30D4 והסבר טוב יותר לקודים פנימיים של היצרן",
- "notes_en": "Explanation for codes P30D3 and P30D4 and a better text for manufacturer internal codes"
+ "notes_he": "דגם לא מוכר: המתאם מנסה לבד את הדגמים המוכרים ופותח את המחוונים אם הנתונים מתאימים. טרקסטר 8EKL, ושמות ליחידות הבקרה",
+ "notes_en": "Unknown model: the adapter tries the known models and opens the gauges if the values fit. Traxter 8EKL, and control unit names"
 }
