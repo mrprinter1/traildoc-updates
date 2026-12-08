@@ -1,9 +1,9 @@
 {
- "version": "0.4.7",
- "file": "traildoc-0.4.7.tdu",
+ "version": "0.4.8",
+ "file": "traildoc-0.4.8.tdu",
  "size": 1445920,
- "sig": "Zn2iZ4y92mw_3NPh7CGCDIZ1gxXWOmau55CAZ5GDXAaJXn5oF2YnOdQ_jHwDPv4cWKxrLLy83Q8PychYTPPyCg",
+ "sig": "AaFDT2b8PcntPt7U81B9RjovBg9sBBD1R19YG1CilrnKdWt9lsg1j8GgxUReFZgK2BZDA9BeqxlxD28U_uFYDA",
  "date": "2026-12-08",
- "notes_he": "עיצוב חדש ופשוט: 4 לשוניות ראשיות למטה כמו באפליקציה, כל השאר תחת עוד, וכרטיס מצב ברור בסיכום",
- "notes_en": "New simpler design: 4 main tabs at the bottom like an app, the rest under More, and a clear status card on the summary"
+ "notes_he": "קודי תקלה בלי הסבר נשלחים אלינו לבד (רק הקוד והדגם), כדי להוסיף להם הסבר",
+ "notes_en": "Fault codes with no explanation are sent to us automatically (code and model only), so an explanation can be added"
 }
