@@ -1,9 +1,9 @@
 {
- "version": "0.4.1",
- "file": "traildoc-0.4.1.tdu",
- "size": 1387360,
- "sig": "OY1ZZNjf_d4aFabC5YM_rOBi-4xnlxr_FwEs0cB4I94CgrloaEnYzsjQ7iLWDSCK1Ljdq5rN9FQzkuiKS2SLDg",
- "date": "2026-12-06",
- "notes_he": "הוספת דגם: ברכב שעוד לא מזוהה במלואו מופיעה לשונית הוספת הדגם. עושים הקלטה קצרה לפי ההוראות, והיא נשלחת אלינו לבד. הדגם ייפתח בעדכון הבא.",
- "notes_en": "Add your model: a vehicle that is not fully identified yet gets an Add model tab. A short guided recording is sent to us by itself, and the model opens in a following update."
+ "version": "0.4.2",
+ "file": "traildoc-0.4.2.tdu",
+ "size": 1388560,
+ "sig": "9t_G1Yz4Jo9Pwh-fRqIdFyfSuOmExBZthgvwOgB6dlUBZtxNQitdLBy1VdAVO0YO0NQAjbwKWVyvc1xDPz67Aw",
+ "date": "2026-12-08",
+ "notes_he": "הסבר לקודים P30D3 ו-P30D4 והסבר טוב יותר לקודים פנימיים של היצרן",
+ "notes_en": "Explanation for codes P30D3 and P30D4 and a better text for manufacturer internal codes"
 }
