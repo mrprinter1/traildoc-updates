@@ -1,9 +1,9 @@
 {
- "version": "0.4.4",
- "file": "traildoc-0.4.4.tdu",
+ "version": "0.4.5",
+ "file": "traildoc-0.4.5.tdu",
  "size": 1445920,
- "sig": "8sYX9tZcPqfKqwa5ai11oGGrkC1sQU3qA_GgrCXo0pJIOchBfvZmA7ySZxT3Y9ucqC1pRK7pgklwL07jTpuRCw",
+ "sig": "2RGmpCbEKI49HdY3jw9HkBK98uXhEPumnzLHij1Vuhm6LBxcYh-oVR0uoYSPNiR-viL6EMTuiYP3A4mtJ1P1Bw",
  "date": "2026-12-08",
- "notes_he": "דגם לא מוכר: המתאם מנסה לבד את הדגמים המוכרים ופותח את המחוונים אם הנתונים מתאימים. טרקסטר 8EKL, ושמות ליחידות הבקרה",
- "notes_en": "Unknown model: the adapter tries the known models and opens the gauges if the values fit. Traxter 8EKL, and control unit names"
+ "notes_he": "מאיפה להתחיל: עצות לפי כל הקודים יחד (רכב שלא מניע, מצבר, תקשורת), תקלות פעילות ראשונות, ובדיקת טעינה כשהמנוע פועל",
+ "notes_en": "Where to start: advice from all the codes together (no start, battery, communication), active faults first, and a charging check with the engine running"
 }
