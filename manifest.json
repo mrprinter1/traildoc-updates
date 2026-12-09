@@ -1,9 +1,9 @@
 {
- "version": "0.4.10",
- "file": "traildoc-0.4.10.tdu",
- "size": 1419296,
- "sig": "aL_SUG0BqyG9fDluI4uBH98oX6k71SK1uTEfuYu6TiiVkXu0q5A2Uquc2YoFcBeLK3sPngSa2TBlPaBVkkeFCw",
+ "version": "0.4.11",
+ "file": "traildoc-0.4.11.tdu",
+ "size": 1422512,
+ "sig": "jBBei8uNszjo0gz_DliORYXzT1etzGMAj0t9AutY0Tbj2ECOz9iXfLx8S5Rgg3--ChnqJH0mcVRxPPFQNq1TBQ",
  "date": "2026-12-09",
- "notes_he": "טמפרטורת מנוע ב-Traxter (משוער, עוד לא אומת).",
- "notes_en": "Engine temperature on the Traxter (estimated, not yet confirmed)."
+ "notes_he": "מתח המצבר והסל'ד מוצגים אותו דבר בכל המסכים.",
+ "notes_en": "Battery voltage and RPM now show the same reading on every screen."
 }
