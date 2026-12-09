@@ -1,9 +1,9 @@
 {
- "version": "0.4.8",
- "file": "traildoc-0.4.8.tdu",
+ "version": "0.4.9",
+ "file": "traildoc-0.4.9.tdu",
  "size": 1445920,
- "sig": "AaFDT2b8PcntPt7U81B9RjovBg9sBBD1R19YG1CilrnKdWt9lsg1j8GgxUReFZgK2BZDA9BeqxlxD28U_uFYDA",
- "date": "2026-12-08",
- "notes_he": "קודי תקלה בלי הסבר נשלחים אלינו לבד (רק הקוד והדגם), כדי להוסיף להם הסבר",
- "notes_en": "Fault codes with no explanation are sent to us automatically (code and model only), so an explanation can be added"
+ "sig": "1HGfUJ9aRTa-vxEm74wCiTcUAw9WwIpv5FVnFPYmgtuSqzwDeXtDcldYUSnPRuj4heM9PN3K1hK1oyIC4J-iBQ",
+ "date": "2026-12-09",
+ "notes_he": "אפשר להזין קוד מנוי חדש גם כשיש מנוי, למשל ליותר רכבים. סמל TrailDoc במסך הבית.",
+ "notes_en": "Enter a new subscription code while subscribed, e.g. for more vehicles. TrailDoc home-screen icon."
 }
