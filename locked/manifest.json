@@ -1,9 +1,9 @@
 {
- "version": "0.4.9",
- "file": "traildoc-0.4.9.tdu",
+ "version": "0.4.10",
+ "file": "traildoc-0.4.10.tdu",
  "size": 1445920,
- "sig": "1HGfUJ9aRTa-vxEm74wCiTcUAw9WwIpv5FVnFPYmgtuSqzwDeXtDcldYUSnPRuj4heM9PN3K1hK1oyIC4J-iBQ",
+ "sig": "Cx4whqzHjwnzCVclZ2Yc0R1eBUZlwsEUab89w0_NHhf6NH9Jzg_C9LyRLrCCHj1UO8-KcGi_LvNyYdtAU2qiDg",
  "date": "2026-12-09",
- "notes_he": "אפשר להזין קוד מנוי חדש גם כשיש מנוי, למשל ליותר רכבים. סמל TrailDoc במסך הבית.",
- "notes_en": "Enter a new subscription code while subscribed, e.g. for more vehicles. TrailDoc home-screen icon."
+ "notes_he": "טמפרטורת מנוע ב-Traxter (משוער, עוד לא אומת).",
+ "notes_en": "Engine temperature on the Traxter (estimated, not yet confirmed)."
 }
