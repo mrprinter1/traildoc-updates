@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>ניהול מנויים TrailDoc</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="ניהול TrailDoc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap">
@@ -185,7 +189,7 @@ const PUBLIC_KEY_HEX = "1f9542f8367a5cd677a537e061cf0df9c108d052059c6d0efc5dfb6e
 const PERIODS = [[31, "חודש"], [92, "3 חודשים"], [183, "חצי שנה"], [366, "שנה"]];
 // How many vehicles the adapter may be used with (high byte of the plan; adapter/core/licence.h):
 // 10 is the default the adapter assumes, 0 here means no limit.
-const VEHICLES = [1, 2, 3, 5, 10, 15, 20, 30, 50, 100, 0], VEH_DEFAULT = 10;
+const VEHICLES = [3, 5, 7, 10, 0], VEH_DEFAULT = 10;  // price tiers (2026-12-09); 10 = byte 0 for old codes
 const vehLabel = n => n === 0 ? "ללא הגבלה" : n + " רכבים";
 const METHODS = ["ביט", "מזומן", "העברה בנקאית", "ללא תשלום (ניסיון)", "אחר"];
 const DAY = 86400;
@@ -432,7 +436,7 @@ function viewCustomer(v) {
       <div class="seg" role="radiogroup" aria-label="לכמה זמן">${PERIODS.map(([days, t]) =>
         `<label><input type="radio" name="per" value="${days}" ${per === days ? "checked" : ""}><span><b>${t}</b><i>${days} ימים</i></span></label>`).join("")}</div>
       <label class="check"><input type="checkbox" id="fl" ${(state.fleet ?? !!c.fleet) ? "checked" : ""}><span><b>כולל מסך צי רכבים</b><small>ללקוחות עם כמה כלים: השכרה, משק, מושב.</small></span></label>
-      <label class="field"><span>מספר רכבים שאפשר לחבר</span><select id="vn">${VEHICLES.map(n => `<option value="${n}" ${(state.vehicles ?? c.vehicles ?? VEH_DEFAULT) === n ? "selected" : ""}>${vehLabel(n)}${n === VEH_DEFAULT ? " (רגיל)" : ""}</option>`).join("")}</select>
+      <label class="field"><span>מספר רכבים שאפשר לחבר</span><select id="vn">${[...new Set([...VEHICLES, c.vehicles ?? VEH_DEFAULT])].map(n => `<option value="${n}" ${(state.vehicles ?? c.vehicles ?? VEH_DEFAULT) === n ? "selected" : ""}>${vehLabel(n)}</option>`).join("")}</select>
         <small>המתאם זוכר את הרכבים שחובר אליהם. כל קוד חדש מתחיל את הרשימה מחדש.</small></label>
       <div class="two"><label class="field"><span>איך שילם</span><select id="m">${METHODS.map(m => `<option ${state.method === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
         <label class="field"><span>סכום (₪)</span><input id="amt" type="number" inputmode="decimal" min="0" step="1" value="${esc(state.amount ?? "")}" dir="ltr" placeholder="0"></label></div>
