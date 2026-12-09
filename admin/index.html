@@ -63,6 +63,7 @@
   .btn:disabled { opacity:.5; cursor:default; }
   .btn svg { width:18px; height:18px; flex:none; }
   .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+  [hidden] { display:none !important; }
   .field > span { font-size:14px; font-weight:500; color:var(--ink-2); }
   .field small { font-size:13px; color:var(--muted); line-height:1.45; }
   input, select, textarea { width:100%; min-height:48px; padding:0 14px; border:1px solid var(--line); border-radius:11px; background:var(--card); -webkit-appearance:none; appearance:none; }
@@ -304,6 +305,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "
 const now = () => Math.floor(Date.now() / 1000);
 const fmtDate = ts => new Date(ts * 1000).toLocaleDateString("he-IL", {day: "numeric", month: "long", year: "numeric"});
 const fmtShort = ts => new Date(ts * 1000).toLocaleDateString("he-IL", {day: "numeric", month: "numeric", year: "2-digit"});
+const isoDay = ts => { const d = new Date(ts * 1000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const cleanId = s => (s || "").toUpperCase().replace(/[^0-9A-F]/g, "");
 const idGroups = id => (id || "").match(/.{1,4}/g)?.join("-") || "";
 const initial = n => (n || "?").trim().charAt(0) || "?";
@@ -419,7 +421,8 @@ function viewEdit(v) {
 function viewCustomer(v) {
   const c = customers.find(x => x.id === state.id);
   if (!c) return go({v: "list"});
-  const per = state.per ?? 31, active = c.expires && c.expires > now(), d = c.expires ? daysLeft(c) : null;
+  const active = c.expires && c.expires > now(), d = c.expires ? daysLeft(c) : null;
+  const per = state.per === 0 && !active ? 31 : state.per ?? 31;
   const stateHtml = !c.expires ? `<div class="state none"><b>אין מנוי</b></div>`
     : active ? `<div class="state ${d <= 7 ? "warn" : "ok"}"><b>${d}</b><span>${d === 1 ? "יום נשאר" : "ימים נשארו"} · בתוקף עד ${fmtDate(c.expires)}</span></div>`
     : `<div class="state bad"><b>הסתיים</b><span>ב־${fmtDate(c.expires)}</span></div>`;
@@ -431,10 +434,12 @@ function viewCustomer(v) {
 
     <div class="card stack"><h3>מנוי</h3>${stateHtml}</div>
 
-    <div class="card stack"><h2>${active ? "הארכת המנוי" : "מנוי חדש"}</h2>
+    <div class="card stack"><h2>${active ? "הארכה או שינוי של המנוי" : "מנוי חדש"}</h2>
       ${!c.adapter ? `<div class="banner warn">${ICON.lock}<div class="t"><p>כדי ליצור קוד צריך את מספר המתאם של ${esc(c.name)}.</p><div><button class="btn" id="needid" type="button">הוספת מספר מתאם</button></div></div></div>` : `
-      <div class="seg" role="radiogroup" aria-label="לכמה זמן">${PERIODS.map(([days, t]) =>
-        `<label><input type="radio" name="per" value="${days}" ${per === days ? "checked" : ""}><span><b>${t}</b><i>${days} ימים</i></span></label>`).join("")}</div>
+      <div class="seg" role="radiogroup" aria-label="לכמה זמן">${[...(active ? [[0, "שינוי בלי הארכה", "אותו תאריך סיום"]] : []),
+        ...PERIODS.map(([days, t]) => [days, t, days + " ימים"]), [-1, "תאריך סיום אחר", "בוחרים תאריך"]].map(([days, t, sub]) =>
+        `<label><input type="radio" name="per" value="${days}" ${per === days ? "checked" : ""}><span><b>${t}</b><i>${sub}</i></span></label>`).join("")}</div>
+      <label class="field" id="enddw" ${per === -1 ? "" : "hidden"}><span>בתוקף עד (כולל היום הזה)</span><input id="endd" type="date" dir="ltr" value="${esc(state.endd || "")}" min="${isoDay(now())}"></label>
       <label class="check"><input type="checkbox" id="fl" ${(state.fleet ?? !!c.fleet) ? "checked" : ""}><span><b>כולל מסך צי רכבים</b><small>ללקוחות עם כמה כלים: השכרה, משק, מושב.</small></span></label>
       <label class="field"><span>מספר רכבים שאפשר לחבר</span><select id="vn">${[...new Set([...VEHICLES, c.vehicles ?? VEH_DEFAULT])].map(n => `<option value="${n}" ${(state.vehicles ?? c.vehicles ?? VEH_DEFAULT) === n ? "selected" : ""}>${vehLabel(n)}</option>`).join("")}</select>
         <small>המתאם זוכר את הרכבים שחובר אליהם. כל קוד חדש מתחיל את הרשימה מחדש.</small></label>
@@ -458,12 +463,23 @@ function viewCustomer(v) {
   v.querySelectorAll("[data-code]").forEach(b => b.onclick = () => copy(b.dataset.code, b));
   bindResult();
   if (!c.adapter) return;
+  // when the new code ends: 0 keeps the current end, -1 the picked date, otherwise added to the current end
+  const endFor = per => {
+    if (per === 0) return c.expires;
+    if (per === -1) { const x = document.getElementById("endd").value; return x ? Math.floor(new Date(x + "T23:59:59").getTime() / 1000) : 0; }
+    return Math.max(now(), c.expires || 0) + per * DAY;
+  };
   const preview = () => {
-    const days = +(v.querySelector("input[name=per]:checked")?.value || 31), from = Math.max(now(), c.expires || 0);
-    document.getElementById("pv").innerHTML = active ? `ממשיך מהסוף הנוכחי. בתוקף עד <b>${fmtDate(from + days * DAY)}</b>.` : `מתחיל היום. בתוקף עד <b>${fmtDate(from + days * DAY)}</b>.`;
+    const per = state.per = +(v.querySelector("input[name=per]:checked")?.value ?? 31), end = endFor(per);
+    document.getElementById("enddw").hidden = per !== -1;
+    document.getElementById("pv").innerHTML = per === -1 && !end ? "בחר תאריך."
+      : per === 0 ? `משנה רק את מה שבחרת למטה. התאריך נשאר: בתוקף עד <b>${fmtDate(end)}</b>. הקוד נכנס לתוקף מיד.`
+      : per === -1 ? `בתוקף עד <b>${fmtDate(end)}</b>. הקוד נכנס לתוקף מיד.`
+      : active ? `ממשיך מהסוף הנוכחי. בתוקף עד <b>${fmtDate(end)}</b>.` : `מתחיל היום. בתוקף עד <b>${fmtDate(end)}</b>.`;
   };
   preview();
-  v.querySelectorAll("input[name=per]").forEach(r => r.onchange = () => { state.per = +r.value; preview(); });
+  v.querySelectorAll("input[name=per]").forEach(r => r.onchange = preview);
+  document.getElementById("endd").onchange = () => { state.endd = document.getElementById("endd").value; preview(); };
   const goBtn = document.getElementById("go");
   if (goBtn) goBtn.onclick = async () => {
     const e = document.getElementById("e");
@@ -477,11 +493,15 @@ function viewCustomer(v) {
       try { await unlockWith(pw); }
       catch (x) { goBtn.disabled = false; goBtn.textContent = "צור קוד מנוי"; return (e.textContent = "הסיסמה לא נכונה."); }
     }
-    const days = state.per ?? 31, issued = now(), from = Math.max(issued, c.expires || 0), expires = from + days * DAY;
+    const days = state.per ?? 31, issued = now(), from = Math.max(issued, c.expires || 0), expires = endFor(days);
+    if (!expires || expires <= issued + 3600) {
+      goBtn.disabled = false; goBtn.textContent = "צור קוד מנוי";
+      return (e.textContent = days === -1 ? "בחר תאריך סיום מהיום והלאה." : "המנוי כבר הסתיים. בחר תקופה.");
+    }
     // plan bits, as the adapter reads them: 1 faults, 2 fleet screen; high byte: vehicles (0 = default 10, 255 = no limit)
     const plan = (fleet ? 3 : 1) | (vehicles === VEH_DEFAULT ? 0 : vehicles === 0 ? 255 : vehicles) << 8;
     const code = makeCode(secretKey, c.adapter, issued, expires, plan);
-    const label = (PERIODS.find(p => p[0] === days) || [0, days + " ימים"])[1] + (fleet ? " + צי" : "") + (vehicles === VEH_DEFAULT ? "" : " · " + vehLabel(vehicles));
+    const label = (days === 0 ? "שינוי בלי הארכה" : days === -1 ? "עד " + fmtShort(expires) : (PERIODS.find(p => p[0] === days) || [0, days + " ימים"])[1]) + (fleet ? " + צי" : "") + (vehicles === VEH_DEFAULT ? "" : " · " + vehLabel(vehicles));
     const entry = {t: issued, days, label, from, to: expires, plan, method: state.method, amount: state.amount ? +state.amount : null, code};
     goBtn.disabled = true; goBtn.textContent = "שומר…";
     try {
@@ -496,7 +516,7 @@ function viewCustomer(v) {
 function waLink(c, code, expires) {
   let p = (c.phone || "").replace(/[^\d+]/g, "");
   if (p.startsWith("+")) p = p.slice(1); else if (p.startsWith("0")) p = "972" + p.slice(1);
-  const text = `שלום ${c.name}, זה קוד המנוי ל־TrailDoc, למתאם ${idGroups(c.adapter)}, בתוקף עד ${fmtDate(expires)}:\n\n${code}\n\nבאפליקציה: מסך "הפעלת מנוי" ← מדביקים את הקוד ← "הפעל מנוי".`;
+  const text = `שלום ${c.name}, זה קוד המנוי ל־TrailDoc, למתאם ${idGroups(c.adapter)}, בתוקף עד ${fmtDate(expires)}:\n\n${code}\n\nבדף של המתאם: "הזנת קוד חדש" (או מסך "הפעלת מנוי") ← מדביקים את הקוד ← "הפעל מנוי".`;
   return `https://wa.me/${p.length >= 9 ? p : ""}?text=${encodeURIComponent(text)}`;
 }
 function resultHtml(c, r) {
