@@ -1,9 +1,9 @@
 {
- "version": "0.4.14",
- "file": "traildoc-0.4.14.tdu",
- "size": 1432640,
- "sig": "pa75VG_cqsxAUXnmmpBM7FdbyiHoBT_VPPz7GA2XNmVrJ1HFjXMejgc2yy1YG5yXvWWZB7POOlBVF50KeAcbAQ",
+ "version": "0.4.15",
+ "file": "traildoc-0.4.15.tdu",
+ "size": 1432928,
+ "sig": "H16-9FowyYAF4JySklARyOwhSLXMzgEG2jxbu8vbP8vp4n56ZRo-V4EEqWYP5EwJC0jXzDhMpuGo-ncMmpC9BQ",
  "date": "2026-12-13",
- "notes_he": "בדיקת רכיבים: יומן הבדיקה מוצג בטלפון, ותיקון: אחרי 10 שניות הרכיב לא נדלק שוב לבד",
- "notes_en": "Component test: the test log is shown on the phone, and a fix: after 10 seconds the component no longer turns back on by itself"
+ "notes_he": "תיקון: קוד מנוי חדש לא נמחק יותר בזמן ההדבקה כשהרכב מחובר",
+ "notes_en": "Fix: a new subscription code is no longer cleared while pasting it with a vehicle connected"
 }
