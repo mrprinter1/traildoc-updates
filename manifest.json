@@ -1,9 +1,9 @@
 {
- "version": "0.4.12",
- "file": "traildoc-0.4.12.tdu",
- "size": 1431984,
- "sig": "N1v7LgOB-nOppPBzxD-pcVibsYvySoHAMXAcem_JcQjCjQR2WZ11a8UdNwEXN4uByEik6-75DVVEcKuzdemeDA",
+ "version": "0.4.13",
+ "file": "traildoc-0.4.13.tdu",
+ "size": 1432352,
+ "sig": "dRFiA1Iy7vPCvdFPjkW3kPt_Y1eMlxSXm_BUxf3DYFcWny2jGoyy1pLIeOVXO1jpkf7Fb0JFnbg0LicSJOqZAA",
  "date": "2026-12-13",
- "notes_he": "בדיקת רכיבים למוסכנאים: הפעלת מאוורר קירור ומשאבת דלק, נעצר לבד אחרי 10 שניות",
- "notes_en": "Component test for mechanics: run the cooling fan or fuel pump, auto-off after 10 seconds"
+ "notes_he": "גרסת בדיקה: רישום זמני דרך USB לבדיקת רכיבים על רכב אמיתי",
+ "notes_en": "Test build: temporary USB debug log for the real-vehicle component test"
 }
