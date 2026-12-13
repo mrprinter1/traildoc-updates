@@ -349,7 +349,7 @@ function viewList(v) {
     : !shown.length ? `<div class="card empty"><b>לא נמצא</b><span class="note">אף לקוח לא מתאים לחיפוש.</span></div>`
     : `<div class="card tight">${shown.map(c => { const s = status(c);
         return `<a class="item" href="#" data-id="${esc(c.id)}"><span class="avatar">${esc(initial(c.name))}</span>
-          <span class="who"><b>${esc(c.name || "ללא שם")}${c.fleet ? ` <span class="tag">צי</span>` : ""}</b><span>${c.adapter ? `מתאם <span class="mono">${esc(idGroups(c.adapter))}</span>` : "אין עדיין מספר מתאם"}</span></span>
+          <span class="who"><b>${esc(c.name || "ללא שם")}${c.fleet ? ` <span class="tag">צי</span>` : ""}${c.component ? ` <span class="tag">רכיבים</span>` : ""}</b><span>${c.adapter ? `מתאם <span class="mono">${esc(idGroups(c.adapter))}</span>` : "אין עדיין מספר מתאם"}</span></span>
           <span class="pill ${s.cls}">${esc(s.txt)}</span></a>`; }).join("")}</div>`;
   v.innerHTML = (db === null && loaded ? `<div class="banner warn">${ICON.lock}<div class="t"><p>${esc(loadNote)}</p></div></div>` : "") + keyBanner() +
     (customers.length ? `<div class="counts"><div class="count ok"><b>${active.length}</b><span>פעילים</span></div>
@@ -441,6 +441,7 @@ function viewCustomer(v) {
         `<label><input type="radio" name="per" value="${days}" ${per === days ? "checked" : ""}><span><b>${t}</b><i>${sub}</i></span></label>`).join("")}</div>
       <label class="field" id="enddw" ${per === -1 ? "" : "hidden"}><span>בתוקף עד (כולל היום הזה)</span><input id="endd" type="date" dir="ltr" value="${esc(state.endd || "")}" min="${isoDay(now())}"></label>
       <label class="check"><input type="checkbox" id="fl" ${(state.fleet ?? !!c.fleet) ? "checked" : ""}><span><b>כולל מסך צי רכבים</b><small>ללקוחות עם כמה כלים: השכרה, משק, מושב.</small></span></label>
+      <label class="check"><input type="checkbox" id="cp" ${(state.component ?? !!c.component) ? "checked" : ""}><span><b>כולל בדיקת רכיבים (מאוורר, משאבת דלק)</b><small>רק למוסכניקים שמבינים מה הם עושים: מפעיל ישירות רכיבים ברכב. לא לכלל הלקוחות.</small></span></label>
       <label class="field"><span>מספר רכבים שאפשר לחבר</span><select id="vn">${[...new Set([...VEHICLES, c.vehicles ?? VEH_DEFAULT])].map(n => `<option value="${n}" ${(state.vehicles ?? c.vehicles ?? VEH_DEFAULT) === n ? "selected" : ""}>${vehLabel(n)}</option>`).join("")}</select>
         <small>המתאם זוכר את הרכבים שחובר אליהם. כל קוד חדש מתחיל את הרשימה מחדש.</small></label>
       <div class="two"><label class="field"><span>איך שילם</span><select id="m">${METHODS.map(m => `<option ${state.method === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
@@ -485,6 +486,7 @@ function viewCustomer(v) {
     const e = document.getElementById("e");
     state.method = document.getElementById("m").value; state.amount = document.getElementById("amt").value;
     const fleet = document.getElementById("fl").checked; state.fleet = fleet;
+    const component = document.getElementById("cp").checked; state.component = component;
     const vehicles = +document.getElementById("vn").value; state.vehicles = vehicles;
     if (!secretKey) {  // unlock with the password typed here
       const pw = document.getElementById("pw").value;
@@ -498,15 +500,15 @@ function viewCustomer(v) {
       goBtn.disabled = false; goBtn.textContent = "צור קוד מנוי";
       return (e.textContent = days === -1 ? "בחר תאריך סיום מהיום והלאה." : "המנוי כבר הסתיים. בחר תקופה.");
     }
-    // plan bits, as the adapter reads them: 1 faults, 2 fleet screen; high byte: vehicles (0 = default 10, 255 = no limit)
-    const plan = (fleet ? 3 : 1) | (vehicles === VEH_DEFAULT ? 0 : vehicles === 0 ? 255 : vehicles) << 8;
+    // plan bits, as the adapter reads them: 1 faults, 2 fleet screen, 4 component tests; high byte: vehicles (0 = default 10, 255 = no limit)
+    const plan = (1 | (fleet ? 2 : 0) | (component ? 4 : 0)) | (vehicles === VEH_DEFAULT ? 0 : vehicles === 0 ? 255 : vehicles) << 8;
     const code = makeCode(secretKey, c.adapter, issued, expires, plan);
-    const label = (days === 0 ? "שינוי בלי הארכה" : days === -1 ? "עד " + fmtShort(expires) : (PERIODS.find(p => p[0] === days) || [0, days + " ימים"])[1]) + (fleet ? " + צי" : "") + (vehicles === VEH_DEFAULT ? "" : " · " + vehLabel(vehicles));
+    const label = (days === 0 ? "שינוי בלי הארכה" : days === -1 ? "עד " + fmtShort(expires) : (PERIODS.find(p => p[0] === days) || [0, days + " ימים"])[1]) + (fleet ? " + צי" : "") + (component ? " + רכיבים" : "") + (vehicles === VEH_DEFAULT ? "" : " · " + vehLabel(vehicles));
     const entry = {t: issued, days, label, from, to: expires, plan, method: state.method, amount: state.amount ? +state.amount : null, code};
     goBtn.disabled = true; goBtn.textContent = "שומר…";
     try {
-      await db.doc("customers/" + c.id).update({expires, fleet, vehicles, updated: issued, log: [...(c.log || []), entry].slice(-60)});
-      state.result = {code, expires}; state.err = ""; state.amount = ""; state.fleet = undefined; state.vehicles = undefined;
+      await db.doc("customers/" + c.id).update({expires, fleet, component, vehicles, updated: issued, log: [...(c.log || []), entry].slice(-60)});
+      state.result = {code, expires}; state.err = ""; state.amount = ""; state.fleet = undefined; state.component = undefined; state.vehicles = undefined;
     } catch (x) { state.err = "הקוד נוצר אבל לא נשמר ברשימה (אין חיבור?). העתק אותו עכשיו."; state.result = {code, expires, unsaved: true}; }
     render();
     document.getElementById("res")?.scrollIntoView({block: "start", behavior: "smooth"});
