@@ -1,9 +1,9 @@
 {
- "version": "0.4.13",
- "file": "traildoc-0.4.13.tdu",
- "size": 1432352,
- "sig": "dRFiA1Iy7vPCvdFPjkW3kPt_Y1eMlxSXm_BUxf3DYFcWny2jGoyy1pLIeOVXO1jpkf7Fb0JFnbg0LicSJOqZAA",
+ "version": "0.4.14",
+ "file": "traildoc-0.4.14.tdu",
+ "size": 1432640,
+ "sig": "pa75VG_cqsxAUXnmmpBM7FdbyiHoBT_VPPz7GA2XNmVrJ1HFjXMejgc2yy1YG5yXvWWZB7POOlBVF50KeAcbAQ",
  "date": "2026-12-13",
- "notes_he": "גרסת בדיקה: רישום זמני דרך USB לבדיקת רכיבים על רכב אמיתי",
- "notes_en": "Test build: temporary USB debug log for the real-vehicle component test"
+ "notes_he": "בדיקת רכיבים: יומן הבדיקה מוצג בטלפון, ותיקון: אחרי 10 שניות הרכיב לא נדלק שוב לבד",
+ "notes_en": "Component test: the test log is shown on the phone, and a fix: after 10 seconds the component no longer turns back on by itself"
 }
