@@ -1,9 +1,9 @@
 {
- "version": "0.4.11",
- "file": "traildoc-0.4.11.tdu",
- "size": 1422512,
- "sig": "jBBei8uNszjo0gz_DliORYXzT1etzGMAj0t9AutY0Tbj2ECOz9iXfLx8S5Rgg3--ChnqJH0mcVRxPPFQNq1TBQ",
- "date": "2026-12-09",
- "notes_he": "מתח המצבר והסל'ד מוצגים אותו דבר בכל המסכים.",
- "notes_en": "Battery voltage and RPM now show the same reading on every screen."
+ "version": "0.4.12",
+ "file": "traildoc-0.4.12.tdu",
+ "size": 1431984,
+ "sig": "N1v7LgOB-nOppPBzxD-pcVibsYvySoHAMXAcem_JcQjCjQR2WZ11a8UdNwEXN4uByEik6-75DVVEcKuzdemeDA",
+ "date": "2026-12-13",
+ "notes_he": "בדיקת רכיבים למוסכנאים: הפעלת מאוורר קירור ומשאבת דלק, נעצר לבד אחרי 10 שניות",
+ "notes_en": "Component test for mechanics: run the cooling fan or fuel pump, auto-off after 10 seconds"
 }
