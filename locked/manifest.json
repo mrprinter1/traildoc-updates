@@ -1,9 +1,9 @@
 {
- "version": "0.4.15",
- "file": "traildoc-0.4.15.tdu",
+ "version": "0.4.16",
+ "file": "traildoc-0.4.16.tdu",
  "size": 1511456,
- "sig": "wwZo_Lxdn7_MD2L_npfPPcJUE6vn1HwTaTZswOpgr-zag32y6NJL_1NkCUOENUaErUAW03uxYB_lA3lB-Xv6Ag",
- "date": "2026-12-13",
- "notes_he": "תיקון: קוד מנוי חדש לא נמחק יותר בזמן ההדבקה כשהרכב מחובר",
- "notes_en": "Fix: a new subscription code is no longer cleared while pasting it with a vehicle connected"
+ "sig": "UGxebmdSVUqZl4uePaOH0hk3NU5lKeUiTco7TXaLvNOIvAUnAf90qBdQo5ulYy2FmSiuAeSwLklhke7W5zLtDg",
+ "date": "2026-12-22",
+ "notes_he": "טמפרטורת מנוע ב-Traxter נקראת מחיישן אחר (עדיין משוערת). נוסף דגם 8RLH, כולל יומן נסיעות. בדיקת רכיבים חסומה כשאי אפשר לדעת שהמנוע כבוי. עודכן ההסבר לקוד P30D3.",
+ "notes_en": "Traxter engine temperature is read from a different sensor (still estimated). Added model 8RLH, including the trip log. Component tests are blocked when the engine state is unknown. Updated the P30D3 explanation."
 }
