@@ -1,9 +1,9 @@
 {
- "version": "0.4.16",
- "file": "traildoc-0.4.16.tdu",
- "size": 1433648,
- "sig": "3aRUQOiNTPdigmpGqH6dQoGWR4_4Y8FpkbM17ComYJXvcGzWmlZ18QOC9bdhl9hWnEdTI9Zgtorc0bgRtfOEAw",
+ "version": "0.4.17",
+ "file": "traildoc-0.4.17.tdu",
+ "size": 1449664,
+ "sig": "-W1Os7W2vadEqwxKapV3qtIRiRdWnChsBog7KoYoZ4Cx8pmAXfXLIVX20aUAHquwt3cW944V_cgywYuNbMl-Ag",
  "date": "2026-12-22",
- "notes_he": "טמפרטורת מנוע ב-Traxter נקראת מחיישן אחר (עדיין משוערת). נוסף דגם 8RLH, כולל יומן נסיעות. בדיקת רכיבים חסומה כשאי אפשר לדעת שהמנוע כבוי. עודכן ההסבר לקוד P30D3.",
- "notes_en": "Traxter engine temperature is read from a different sensor (still estimated). Added model 8RLH, including the trip log. Component tests are blocked when the engine state is unknown. Updated the P30D3 explanation."
+ "notes_he": "חדש: בדיקה לפני קנייה (בתפריט עוד). בדיקת תקלות, מצבר וטעינה עם ציון ברור ודוח להדפסה או לשליחה.",
+ "notes_en": "New: check before buying (under More). Faults, battery and charging with a clear verdict and a report to print or send."
 }
