@@ -1,9 +1,9 @@
 {
- "version": "0.4.18",
- "file": "traildoc-0.4.18.tdu",
- "size": 1449680,
- "sig": "WBFdqaZAmYshe9lJVT-gRN-JhmssDy0JP6fEbBBrEJoBy1M1GkkJoCIAa0TsSj3gLKQKWR0EBBYV2RQ_P2G5Aw",
+ "version": "0.4.19",
+ "file": "traildoc-0.4.19.tdu",
+ "size": 1460784,
+ "sig": "KRrwygHawkbXyctrD_uIvQ3g2Qd3h5sNSXK5nfJ8UNDueuFGZ7l-c9FP1rAreyWZEPfdvwVhKy5SKBcU9p7wCw",
  "date": "2026-12-23",
- "notes_he": "תיקון טמפרטורת מנוע ב-Traxter, ותמיכה בדגם 8RRN כולל יומן נסיעות.",
- "notes_en": "Fixed engine temperature on Traxter, and added model 8RRN including the trip log."
+ "notes_he": "עיצוב חדש עם מחוונים, בדיקה לפני קנייה מסודרת יותר, ותיקון: אפשר לחזור מהדוח להדפסה.",
+ "notes_en": "New look with round gauges, a clearer check before buying, and a fix: you can go back from the printable report."
 }
