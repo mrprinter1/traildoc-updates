@@ -1,9 +1,9 @@
 {
- "version": "0.4.17",
- "file": "traildoc-0.4.17.tdu",
- "size": 1449664,
- "sig": "-W1Os7W2vadEqwxKapV3qtIRiRdWnChsBog7KoYoZ4Cx8pmAXfXLIVX20aUAHquwt3cW944V_cgywYuNbMl-Ag",
- "date": "2026-12-22",
- "notes_he": "חדש: בדיקה לפני קנייה (בתפריט עוד). בדיקת תקלות, מצבר וטעינה עם ציון ברור ודוח להדפסה או לשליחה.",
- "notes_en": "New: check before buying (under More). Faults, battery and charging with a clear verdict and a report to print or send."
+ "version": "0.4.18",
+ "file": "traildoc-0.4.18.tdu",
+ "size": 1449680,
+ "sig": "WBFdqaZAmYshe9lJVT-gRN-JhmssDy0JP6fEbBBrEJoBy1M1GkkJoCIAa0TsSj3gLKQKWR0EBBYV2RQ_P2G5Aw",
+ "date": "2026-12-23",
+ "notes_he": "תיקון טמפרטורת מנוע ב-Traxter, ותמיכה בדגם 8RRN כולל יומן נסיעות.",
+ "notes_en": "Fixed engine temperature on Traxter, and added model 8RRN including the trip log."
 }
