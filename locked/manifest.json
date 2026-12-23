@@ -1,9 +1,9 @@
 {
- "version": "0.4.19",
- "file": "traildoc-0.4.19.tdu",
+ "version": "0.4.20",
+ "file": "traildoc-0.4.20.tdu",
  "size": 1511456,
- "sig": "aDdizGXL8LXKLzS_WZtBZPe0LVrEyy5pB9TSuv59cVGcr5CrJ7p3sOxwtDG-shKnoGkT8OFYqs3G3fHtJ2JkDg",
+ "sig": "7hoRZ79q484NMIDeeORwMdEpdsFfFEVYq4RcB2xHQ7iLj_ABcLirnWJOye4eA9i0qhgBFs3DbFqDFOWqn0R2Cg",
  "date": "2026-12-23",
- "notes_he": "עיצוב חדש עם מחוונים, בדיקה לפני קנייה מסודרת יותר, ותיקון: אפשר לחזור מהדוח להדפסה.",
- "notes_en": "New look with round gauges, a clearer check before buying, and a fix: you can go back from the printable report."
+ "notes_he": "תיקון: בדיקת הטעינה ב'לפני קנייה' מודדת אחרי שהמתח מתייצב.",
+ "notes_en": "Fix: the check before buying measures charging after the voltage settles."
 }
