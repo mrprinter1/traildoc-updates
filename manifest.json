@@ -1,9 +1,9 @@
 {
- "version": "0.4.20",
- "file": "traildoc-0.4.20.tdu",
- "size": 1460976,
- "sig": "iBwNkChbGKuvzjubAfqbwXArcm4IV_3bDu4bvXMN8X8elwq7xIM4YUisUw7Rg09dbViSGL6d9oYnysi0QDJADw",
- "date": "2026-12-23",
- "notes_he": "תיקון: בדיקת הטעינה ב'לפני קנייה' מודדת אחרי שהמתח מתייצב.",
- "notes_en": "Fix: the check before buying measures charging after the voltage settles."
+ "version": "0.4.21",
+ "file": "traildoc-0.4.21.tdu",
+ "size": 1464576,
+ "sig": "4rl_HfIzWkBUQwqRaV9Ybi6m6kvGz6vjz7oIlw-sQDsdCNwX_wOpuXZKF0mAmlpRHm9r-hg5lFvALxqLnkmdAQ",
+ "date": "2026-12-24",
+ "notes_he": "דגם חדש? כפתור אחד \"הוסף את הדגם שלי\", בלי שלבים. תוקן מחוון הסל\"ד.",
+ "notes_en": "New model? One \"Add my model\" button, no steps. Fixed the RPM dial."
 }
