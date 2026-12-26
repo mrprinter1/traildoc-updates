@@ -1,9 +1,9 @@
 {
- "version": "0.4.21",
- "file": "traildoc-0.4.21.tdu",
- "size": 1511456,
- "sig": "Ch8w3Mqh7IIR9_5whKK8PvGtsC7hN6oM0jtSOwBCpH2AV1lqC2-XrtfGH0BSMFzuY-eBtcuOT8XUzBrcvbBrDw",
- "date": "2026-12-24",
- "notes_he": "דגם חדש? כפתור אחד \"הוסף את הדגם שלי\", בלי שלבים. תוקן מחוון הסל\"ד.",
- "notes_en": "New model? One \"Add my model\" button, no steps. Fixed the RPM dial."
+ "version": "0.5.0",
+ "file": "traildoc-0.5.0.tdu",
+ "size": 1576992,
+ "sig": "paQyNiGpGh6e-AnrGoo5Zk1DPN5ZWsHg77NuEQNPx3zyfwB8EneLOAqmJ6e3llnFwbWYHN_Fi-xcYQlu5WMpCg",
+ "date": "2026-12-26",
+ "notes_he": "תמיכה בהרשאות חדשות למתאמים. במנוי הרגיל אין שינוי.",
+ "notes_en": "Support for new adapter permissions. Nothing changes in the regular subscription."
 }
