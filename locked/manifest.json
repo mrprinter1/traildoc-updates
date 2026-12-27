@@ -1,9 +1,9 @@
 {
- "version": "0.5.3",
- "file": "traildoc-0.5.3.tdu",
+ "version": "0.5.4",
+ "file": "traildoc-0.5.4.tdu",
  "size": 1576992,
- "sig": "vn77J13f6Uz8kDxQLfqTPOWlrHjg5SRV0KsUTpWjoPRb3iyy5yqvaCzkPLRgLIQarGqKk6avS-uM6oD8vmYbDw",
+ "sig": "-Sb0PZpDFAwmgYjweLAtZnPS0WXuuM5juBK3oX3_xWoIJbTX51lyMJ_mi_MCOh982pvag1ndqYOOgxJWevSICA",
  "date": "2026-12-27",
- "notes_he": "בטרקסטר: תיקון הסל\"ד, שהציג נתון לא נכון כשלוחצים גז, ונוספו קילומטרים ושעות עבודה. בחלק מהדגמים: סימן וונטה במסך המחוונים.",
- "notes_en": "Traxter: corrected engine speed, which was wrong when pressing the accelerator; distance and operating hours added. On some models: a cooling fan sign on the gauges screen."
+ "notes_he": "בטרקסטר: תיקון שעות המנוע, שיתאימו ללוח השעונים.",
+ "notes_en": "Traxter: corrected engine hours, to match the dashboard."
 }
