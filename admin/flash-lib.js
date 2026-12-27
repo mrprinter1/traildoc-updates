@@ -97,6 +97,13 @@ export function xchacha20(key, nonce24, data) {
 }
 
 // ---------- update files ----------
+// Locked adapters have a sealing key of their own, worked out from the signing key (adapter/release.sh does
+// the same): the first 32 bytes of SHA-512("TDLOCKU1" + signing key).
+export async function lockedUpdateKey(seed) {
+  const m = new Uint8Array(40); m.set(new TextEncoder().encode("TDLOCKU1")); m.set(seed.subarray(0, 32), 8);
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-512", m)); m.fill(0);
+  return h.slice(0, 32);
+}
 export const SEAL_MAGIC = "TDFWENC1", SEAL_HEAD = 32;
 export function unseal(sealed, key) {
   if (new TextDecoder().decode(sealed.subarray(0, 8)) !== SEAL_MAGIC) throw new Error("not a TrailDoc update file");

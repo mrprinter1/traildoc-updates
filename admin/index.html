@@ -880,8 +880,7 @@ downloads = {save: async ({filename, data}) => {
 //   a known adapter: write the newest firmware only; its password, subscription and trip log stay
 //   locking:         as a new adapter, but with the locked firmware (adapter/firmware/sdkconfig.defaults.locked).
 //                    On its first start the chip burns eFuses: secure boot (runs only our signed firmware),
-//                    flash encryption with a key made inside the chip, and secure download mode (no reading
-//                    over USB). For good: afterwards it is updated only over Wi-Fi (updates/locked/), never by
+//                    flash encryption with a key made inside the chip, and no more programming over USB. For good: afterwards it is updated only over Wi-Fi (updates/locked/), never by
 //                    cable again. A listed adapter keeps its Wi-Fi password; its subscription and trip log go.
 // The firmware comes from the updates site (sealed): opened with the update key and checked against
 // our signature before anything is written. The start-up files (fw/*.bin) are the standard ones the
@@ -954,6 +953,8 @@ async function flashRun(port, v, lock = false) {
   let transport = null;
   show();
   try {
+    if (!secretKey) throw new Error("המפתח ננעל. התחל מחדש.");
+    const openKey = lock ? await FL.lockedUpdateKey(secretKey) : updateKey;
     const E = await import(ESPTOOL);
     // 1. connect, read the adapter number
     transport = new E.Transport(port, false);
@@ -975,7 +976,7 @@ async function flashRun(port, v, lock = false) {
     const m = await mr.json();
     const sealed = new Uint8Array(await (await fetch(new URL(m.file, kind.dir), {cache: "no-store"})).arrayBuffer());
     if (sealed.length !== m.size) throw new Error("ההורדה לא הושלמה. בדוק את החיבור לאינטרנט.");
-    const app = FL.unseal(sealed, updateKey);
+    const app = FL.unseal(sealed, openKey);
     if (!nacl.sign.detached.verify(await FL.fwMessage(app), FL.b64urlDecode(m.sig), hexToBytes(PUBLIC_KEY_HEX))) throw new Error("החתימה של הקושחה לא תקינה. לא צורב.");
     const boot = await Promise.all(kind.boot.map(async ([at, path]) => {
       const r = await fetch(new URL(path, lock ? kind.dir : location.href), {cache: "no-store"}); if (!r.ok) throw new Error("חסר הקובץ " + path);

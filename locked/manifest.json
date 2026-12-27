@@ -1,9 +1,9 @@
 {
- "version": "0.5.5",
- "file": "traildoc-0.5.5.tdu",
+ "version": "0.5.6",
+ "file": "traildoc-0.5.6.tdu",
  "size": 1576992,
- "sig": "lnoKdaf77UN2eR7qUtOH_gi7W720X_YCb4u8g_Rk8XrCgTUTQAlYpa_5PtULkKqYG_HH4TdKpMxMBYWRfsw2Dw",
+ "sig": "GtppDQiaBOBDN6mFqK1UzeqAVSbckP8nhuuGQ256C65U-c4cECQg6ERQsEtJ9NHnm-YoOXLP8BDtsrEtTsukDw",
  "date": "2026-12-27",
- "notes_he": "תקלה פעילה מגיעה למסך השיירה גם אם הייתה לפני הנסיעה. חיזוק ההגנות של המנוי.",
- "notes_en": "An active fault reaches the convoy screen even if it was there before the drive. Stronger subscription protection."
+ "notes_he": "חיזוק הנעילה של מתאמים נעולים. במתאמים רגילים אין שינוי.",
+ "notes_en": "Stronger protection for locked adapters. No change on other adapters."
 }
