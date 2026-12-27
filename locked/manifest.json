@@ -1,9 +1,9 @@
 {
- "version": "0.5.0",
- "file": "traildoc-0.5.0.tdu",
+ "version": "0.5.1",
+ "file": "traildoc-0.5.1.tdu",
  "size": 1576992,
- "sig": "paQyNiGpGh6e-AnrGoo5Zk1DPN5ZWsHg77NuEQNPx3zyfwB8EneLOAqmJ6e3llnFwbWYHN_Fi-xcYQlu5WMpCg",
- "date": "2026-12-26",
- "notes_he": "תמיכה בהרשאות חדשות למתאמים. במנוי הרגיל אין שינוי.",
- "notes_en": "Support for new adapter permissions. Nothing changes in the regular subscription."
+ "sig": "Ho_lE7GETO8tj4ghETGlsBQR5pWuOxxRtn_HTPvAKGzO6lmcHrMTv83Bag8WQAFLkvv7Pd4VxsYzlxJLJMj6AQ",
+ "date": "2026-12-27",
+ "notes_he": "הכנה לזיהוי נתוני מנוע נוספים. במנוי הרגיל אין שינוי.",
+ "notes_en": "Groundwork for identifying more engine values. Nothing changes in the regular subscription."
 }
