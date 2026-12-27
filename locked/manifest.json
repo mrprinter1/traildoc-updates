@@ -1,9 +1,9 @@
 {
- "version": "0.5.6",
- "file": "traildoc-0.5.6.tdu",
+ "version": "0.5.7",
+ "file": "traildoc-0.5.7.tdu",
  "size": 1576992,
- "sig": "GtppDQiaBOBDN6mFqK1UzeqAVSbckP8nhuuGQ256C65U-c4cECQg6ERQsEtJ9NHnm-YoOXLP8BDtsrEtTsukDw",
+ "sig": "70QAPUO4y2OBUkQOeT9On8iwhgF0g9pejWfZ0t_iqeG25N5VwUZbLWG234B-7yc0GbmbVo12To8b4f63DUUcAg",
  "date": "2026-12-27",
- "notes_he": "חיזוק הנעילה של מתאמים נעולים. במתאמים רגילים אין שינוי.",
- "notes_en": "Stronger protection for locked adapters. No change on other adapters."
+ "notes_he": "סימן הוונטה מסתובב כשהיא מופעלת. שדרוג של מספר הרכבים שומר על הרכבים הקיימים.",
+ "notes_en": "The fan sign turns while the fan is on. Upgrading the number of vehicles keeps the ones already used."
 }

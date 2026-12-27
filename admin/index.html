@@ -444,7 +444,7 @@ function viewCustomer(v) {
       <label class="check"><input type="checkbox" id="cp" ${(state.component ?? !!c.component) ? "checked" : ""}><span><b>כולל בדיקת רכיבים (מאוורר, משאבת דלק)</b><small>רק למוסכניקים שמבינים מה הם עושים: מפעיל ישירות רכיבים ברכב. לא לכלל הלקוחות.</small></span></label>
       <label class="check"><input type="checkbox" id="cv" ${(state.convoy ?? !!c.convoy) ? "checked" : ""}><span><b>כולל שיירה (מסך מדריך)</b><small>למדריכי טיולים: המתאמים משדרים למסך של המדריך חום מנוע, מתח ותקלות חדשות. רק למי שאתה בוחר.</small></span></label>
       <label class="field"><span>מספר רכבים שאפשר לחבר</span><select id="vn">${[...new Set([...VEHICLES, c.vehicles ?? VEH_DEFAULT])].map(n => `<option value="${n}" ${(state.vehicles ?? c.vehicles ?? VEH_DEFAULT) === n ? "selected" : ""}>${vehLabel(n)}</option>`).join("")}</select>
-        <small>המתאם זוכר את הרכבים שחובר אליהם. כל קוד חדש מתחיל את הרשימה מחדש.</small></label>
+        <small>המתאם זוכר את הרכבים שחובר אליהם. "שינוי בלי הארכה" שומר את הרשימה, וכל תאריך סיום אחר מתחיל אותה מחדש.</small></label>
       <div class="two"><label class="field"><span>איך שילם</span><select id="m">${METHODS.map(m => `<option ${state.method === m ? "selected" : ""}>${m}</option>`).join("")}</select></label>
         <label class="field"><span>סכום (₪)</span><input id="amt" type="number" inputmode="decimal" min="0" step="1" value="${esc(state.amount ?? "")}" dir="ltr" placeholder="0"></label></div>
       <p class="preview" id="pv"></p>
@@ -475,7 +475,7 @@ function viewCustomer(v) {
     const per = state.per = +(v.querySelector("input[name=per]:checked")?.value ?? 31), end = endFor(per);
     document.getElementById("enddw").hidden = per !== -1;
     document.getElementById("pv").innerHTML = per === -1 && !end ? "בחר תאריך."
-      : per === 0 ? `משנה רק את מה שבחרת למטה. התאריך נשאר: בתוקף עד <b>${fmtDate(end)}</b>. הקוד נכנס לתוקף מיד.`
+      : per === 0 ? `משנה רק את מה שבחרת למטה. רשימת הרכבים והתאריך נשארים: בתוקף עד <b>${fmtDate(end)}</b>. הקוד נכנס לתוקף מיד.`
       : per === -1 ? `בתוקף עד <b>${fmtDate(end)}</b>. הקוד נכנס לתוקף מיד.`
       : active ? `ממשיך מהסוף הנוכחי. בתוקף עד <b>${fmtDate(end)}</b>.` : `מתחיל היום. בתוקף עד <b>${fmtDate(end)}</b>.`;
   };
