@@ -1,9 +1,9 @@
 {
- "version": "0.5.2",
- "file": "traildoc-0.5.2.tdu",
+ "version": "0.5.3",
+ "file": "traildoc-0.5.3.tdu",
  "size": 1576992,
- "sig": "2AgLn3Mi5AiaYCCy_N3ZQKPqTNT3_ScsryS_sTdLLSc3R7s7Obhb-iTfC8DkvCAAHXHTa6fGDnV0db2UqnDNDA",
+ "sig": "vn77J13f6Uz8kDxQLfqTPOWlrHjg5SRV0KsUTpWjoPRb3iyy5yqvaCzkPLRgLIQarGqKk6avS-uM6oD8vmYbDw",
  "date": "2026-12-27",
- "notes_he": "שיפורים למתאמים עם שיירה. במנוי הרגיל אין שינוי.",
- "notes_en": "Improvements for convoy adapters. Nothing changes in the regular subscription."
+ "notes_he": "בטרקסטר: תיקון הסל\"ד, שהציג נתון לא נכון כשלוחצים גז, ונוספו קילומטרים ושעות עבודה. בחלק מהדגמים: סימן וונטה במסך המחוונים.",
+ "notes_en": "Traxter: corrected engine speed, which was wrong when pressing the accelerator; distance and operating hours added. On some models: a cooling fan sign on the gauges screen."
 }
