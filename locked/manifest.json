@@ -1,9 +1,9 @@
 {
- "version": "0.5.4",
- "file": "traildoc-0.5.4.tdu",
+ "version": "0.5.5",
+ "file": "traildoc-0.5.5.tdu",
  "size": 1576992,
- "sig": "-Sb0PZpDFAwmgYjweLAtZnPS0WXuuM5juBK3oX3_xWoIJbTX51lyMJ_mi_MCOh982pvag1ndqYOOgxJWevSICA",
+ "sig": "lnoKdaf77UN2eR7qUtOH_gi7W720X_YCb4u8g_Rk8XrCgTUTQAlYpa_5PtULkKqYG_HH4TdKpMxMBYWRfsw2Dw",
  "date": "2026-12-27",
- "notes_he": "בטרקסטר: תיקון שעות המנוע, שיתאימו ללוח השעונים.",
- "notes_en": "Traxter: corrected engine hours, to match the dashboard."
+ "notes_he": "תקלה פעילה מגיעה למסך השיירה גם אם הייתה לפני הנסיעה. חיזוק ההגנות של המנוי.",
+ "notes_en": "An active fault reaches the convoy screen even if it was there before the drive. Stronger subscription protection."
 }
