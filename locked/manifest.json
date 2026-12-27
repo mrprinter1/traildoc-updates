@@ -1,9 +1,9 @@
 {
- "version": "0.5.1",
- "file": "traildoc-0.5.1.tdu",
+ "version": "0.5.2",
+ "file": "traildoc-0.5.2.tdu",
  "size": 1576992,
- "sig": "Ho_lE7GETO8tj4ghETGlsBQR5pWuOxxRtn_HTPvAKGzO6lmcHrMTv83Bag8WQAFLkvv7Pd4VxsYzlxJLJMj6AQ",
+ "sig": "2AgLn3Mi5AiaYCCy_N3ZQKPqTNT3_ScsryS_sTdLLSc3R7s7Obhb-iTfC8DkvCAAHXHTa6fGDnV0db2UqnDNDA",
  "date": "2026-12-27",
- "notes_he": "הכנה לזיהוי נתוני מנוע נוספים. במנוי הרגיל אין שינוי.",
- "notes_en": "Groundwork for identifying more engine values. Nothing changes in the regular subscription."
+ "notes_he": "שיפורים למתאמים עם שיירה. במנוי הרגיל אין שינוי.",
+ "notes_en": "Improvements for convoy adapters. Nothing changes in the regular subscription."
 }
