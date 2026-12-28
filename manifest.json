@@ -1,9 +1,9 @@
 {
- "version": "0.5.7",
- "file": "traildoc-0.5.7.tdu",
- "size": 1524416,
- "sig": "vuS0xEpjcyh3aU1_pLWZMd9qzDdJNk400Wr0KWen8_QIR1F11VoZCSajqRKCsLoJSvCQuQqplqrnjaEWq9jfAg",
- "date": "2026-12-27",
- "notes_he": "סימן הוונטה מסתובב כשהיא מופעלת. שדרוג של מספר הרכבים שומר על הרכבים הקיימים.",
- "notes_en": "The fan sign turns while the fan is on. Upgrading the number of vehicles keeps the ones already used."
+ "version": "0.5.8",
+ "file": "traildoc-0.5.8.tdu",
+ "size": 1526384,
+ "sig": "kONiPV-NK7ekxxjfKjihS5f3eQdftNEvuc-CDJFij4_HrrFUZ4TJpNzshJIYbpdjaGE9Jv2f7VSp8-2ZHf4IDw",
+ "date": "2026-12-28",
+ "notes_he": "גרסת ניסיון: שיפור בבדיקת הרכיבים (מאוורר ומשאבת דלק).",
+ "notes_en": "Test version: improved component test (fan and fuel pump)."
 }
