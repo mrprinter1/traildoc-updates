@@ -1,9 +1,9 @@
 {
- "version": "0.5.9",
- "file": "traildoc-0.5.9.tdu",
- "size": 1527040,
- "sig": "i5OEb5EQrBJKqP_V1_KPjZ1Pe9haB-WFkMcyV_J71nVEUrf42c7-d2a9iPx_IBt4_SXwPM5G77e4FHu9WZhvDg",
+ "version": "0.5.10",
+ "file": "traildoc-0.5.10.tdu",
+ "size": 1526928,
+ "sig": "O9oxB5Roz02eKGYLF3hSwp_lmj-TGrKVsm_MFu9386kflqty1lbTEtn748HXzzRkNopAbpwYco4pVazP-cFdDw",
  "date": "2026-12-29",
- "notes_he": "גרסת ניסיון: זיהוי טרקסטר 2018 גם כשלוח השעונים לא מחובר.",
- "notes_en": "Test version: a 2018 Traxter is recognised also when its cluster is not on the line."
+ "notes_he": "טרקסטר 2018 אומת על הרכב.",
+ "notes_en": "The 2018 Traxter is confirmed on the vehicle."
 }
