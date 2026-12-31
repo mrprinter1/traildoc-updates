@@ -1,9 +1,9 @@
 {
- "version": "0.5.11",
- "file": "traildoc-0.5.11.tdu",
- "size": 1527200,
- "sig": "n4NIAudJi0iLftpfsgN5q5gJf9HqCnSqSHEavO_JTu8VpQon92jfcZv5MtO-KqlolbuQK3WZ5jvRQl-fJqflBw",
- "date": "2026-12-29",
- "notes_he": "הטרקסטר 8RLH מסומן כמאומת.",
- "notes_en": "Traxter model 8RLH is marked as confirmed."
+ "version": "0.5.12",
+ "file": "traildoc-0.5.12.tdu",
+ "size": 1527904,
+ "sig": "3NQJ9Cs9Gj52ipQ1Ty_1v0R7jJaEguu7lIlDk8tmeRuYOL7Sm2B9za0si4QJ-n_MTr2TZZyfgcotoPebxbn_CA",
+ "date": "2026-12-31",
+ "notes_he": "שיפורים ותיקונים",
+ "notes_en": "Improvements and fixes"
 }
